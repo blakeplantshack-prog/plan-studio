@@ -1,0 +1,1732 @@
+<!doctype html><html><head><title>Plan Studio</title><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8b4334"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: drafting-table app. Header strip, tool panel on the left, the drawing fills the rest. */
+:root{
+  --bg:#e7eae4; --panel:#fafbf8; --panel2:#f0f2ed; --ink:#1c2520; --muted:#5d6961; --line:#d1d7cf;
+  --accent:#8b4334; --accent-ink:#ffffff; --accent-soft:#f3e4df; --sel:#1f6fd1; --warn:#a24b12; --warn-soft:#fbecdf; --ok:#2f6f45;
+  --stage:#d6dbd3; --paper:#ffffff;
+  --f-ui:"Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-label:"Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  --f-num:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121614; --panel:#1a201c; --panel2:#222a25; --ink:#e3e9e3; --muted:#97a39a; --line:#313a34;
+  --accent:#d27c63; --accent-ink:#1b0f0b; --accent-soft:#3a2520; --sel:#6aa8ff; --warn:#f0a066; --warn-soft:#3a2a1c; --ok:#7fc495;
+  --stage:#0c0f0d; --paper:#ffffff; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#121614; --panel:#1a201c; --panel2:#222a25; --ink:#e3e9e3; --muted:#97a39a; --line:#313a34;
+  --accent:#d27c63; --accent-ink:#1b0f0b; --accent-soft:#3a2520; --sel:#6aa8ff; --warn:#f0a066; --warn-soft:#3a2a1c; --ok:#7fc495;
+  --stage:#0c0f0d; --paper:#ffffff; color-scheme:dark }
+html,body{height:100%}
+body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 var(--f-ui)}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+#app{height:100%;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 14px}
+header.top{grid-column:1/-1;display:flex;align-items:center;gap:10px 14px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--f-label);font-weight:600;font-size:17px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.brand .mark{width:28px;height:28px;border-radius:6px;background:var(--accent);display:grid;place-items:center}
+.brand small{font-weight:500;color:var(--muted);letter-spacing:.06em;font-size:13px}
+.jobpick{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 260px}
+.jobpick select{min-width:0;flex:1;max-width:380px}
+.savestate{font-family:var(--f-num);font-size:12px;color:var(--muted);white-space:nowrap}
+.savestate.bad{color:var(--warn)}
+.hbtns{display:flex;gap:8px;margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:6px 11px;cursor:pointer;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.small{padding:4px 8px;font-size:13px}
+.btn.danger{color:var(--warn)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,.tbtn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+input[type=text],input[type=number],input[type=date],input[type=search],select{background:var(--paper);color:#1c2520;border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0}
+:root[data-theme="dark"] input[type=text],:root[data-theme="dark"] input[type=number],:root[data-theme="dark"] input[type=date],:root[data-theme="dark"] input[type=search],:root[data-theme="dark"] select{background:var(--panel2);color:var(--ink)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) input[type=text],:root:not([data-theme="light"]) input[type=number],:root:not([data-theme="light"]) input[type=date],:root:not([data-theme="light"]) input[type=search],:root:not([data-theme="light"]) select{background:var(--panel2);color:var(--ink)} }
+aside.side{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel2)}
+.tab{flex:1;border:0;background:none;padding:9px 4px 8px;cursor:pointer;font-family:var(--f-label);font-weight:600;font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid transparent}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.pane{overflow:auto;padding:12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.lbl{font-family:var(--f-label);font-weight:600;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.row>input,.row>select{flex:1}
+.field{display:flex;flex-direction:column;gap:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:13px;color:var(--muted)}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:7px;padding:7px 9px;font-size:13px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:9px;background:var(--panel)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.pitem{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 6px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.pitem:hover{background:var(--panel2)}
+.pitem.on{border-color:var(--accent);background:var(--accent-soft)}
+.pitem .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .bt{font-style:italic;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem .rt{display:flex;align-items:center;gap:6px;font-family:var(--f-num);font-size:11.5px;color:var(--muted)}
+.badge{font-family:var(--f-num);font-size:11.5px;background:var(--ink);color:var(--panel);border-radius:9px;padding:0 6px;min-width:20px;text-align:center}
+.iconbtn{border:0;background:none;cursor:pointer;color:var(--muted);padding:2px 4px;border-radius:5px}
+.iconbtn:hover{color:var(--ink);background:var(--panel2)}
+.thumb{display:block;width:34px;height:34px}
+.slist{display:flex;flex-direction:column;gap:6px}
+.sitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 8px;cursor:pointer}
+.sitem.on{border-color:var(--accent);background:var(--accent-soft)}
+.sno{font-family:var(--f-num);font-weight:500;font-size:12.5px}
+.sitem .sub{font-size:12px;color:var(--muted)}
+table.sched{border-collapse:collapse;width:100%;font-size:13px}
+table.sched td,table.sched th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.sched th{font-family:var(--f-label);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+table.sched td.q{font-family:var(--f-num);text-align:right;width:34px}
+table.sched .b{font-style:italic;color:var(--muted);font-size:12px}
+main.stage{position:relative;min-width:0;min-height:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--stage)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;user-select:none;-webkit-user-select:none}
+#cv.t-place,#cv.t-row,#cv.t-measure,#cv.t-line,#cv.t-rect,#cv.t-bed{cursor:crosshair}
+#cv.t-pan,#cv.panning{cursor:grab}
+.toolbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+.toolbar>*{pointer-events:auto}
+.tgroup{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tbtn{border:0;background:none;border-radius:6px;padding:5px 9px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;font-weight:500}
+.tbtn:hover{background:var(--panel2)}
+.tbtn.on{background:var(--accent);color:var(--accent-ink)}
+.tbtn kbd{font-family:var(--f-num);font-size:10.5px;opacity:.65}
+.tbtn svg{width:16px;height:16px}
+.curplant{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 4px;max-width:220px}
+.curplant span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:13px}
+.curplant svg{width:24px;height:24px;flex:none}
+.viewpick select{border:0;background:transparent;font-weight:600;padding:4px 6px}
+.statusbar{position:absolute;left:10px;bottom:10px;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-family:var(--f-num);font-size:11.5px;color:var(--muted);max-width:calc(100% - 20px);flex-wrap:wrap}
+.statusbar b{color:var(--ink);font-weight:500}
+.selbar{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px 8px;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-wrap:wrap;max-width:calc(100% - 20px)}
+.selbar select{max-width:170px}
+.dialog{position:absolute;top:58px;right:12px;width:min(320px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:9px;z-index:5}
+.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.empty .card{pointer-events:auto;max-width:360px;text-align:left;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.lenbox{position:absolute;z-index:6;display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--sel);border-radius:8px;padding:4px 8px;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:var(--f-num);font-size:12.5px}
+.lenbox input{width:84px;font-family:var(--f-num)}
+.ped .grid2>.field{min-width:0}.ped select{width:100%}
+.swrow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.swrow input[type=color]{width:30px;height:24px;flex:none;padding:1px}
+.opv{text-transform:none;letter-spacing:0;font-family:var(--f-num);font-weight:500}
+.symbtn{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:8px;cursor:pointer;text-align:left;width:100%}
+.symbtn:hover{border-color:var(--accent)}
+.symbtn svg{width:64px;height:64px;flex:none;display:block;background:#fff;border-radius:8px}
+.symtxt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.symlink{color:var(--accent);font-size:13px;font-weight:600}
+.sympop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30;display:grid;place-items:center;padding:16px}
+.symbox{background:var(--panel);color:var(--ink);border-radius:12px;width:min(620px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
+.symrow{display:flex;flex-direction:column;gap:4px}
+.symtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.symtile{border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px 2px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font:600 11px var(--f-num);color:#555}
+.symtile svg{width:100%;max-width:56px;aspect-ratio:1}
+.symtile:hover{border-color:var(--muted)}
+.symtile.on{border:2px solid var(--accent);padding:3px 1px 1px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 14px;border-radius:8px;font-size:13.5px;z-index:20;max-width:calc(100% - 32px)}
+.busy{position:absolute;inset:0;background:rgba(0,0,0,.25);display:grid;place-items:center;z-index:8}
+.busy div{background:var(--panel);padding:14px 18px;border-radius:10px;font-weight:600}
+.swatchrow{display:flex;gap:5px;flex-wrap:wrap}
+.swatch{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
+.preview{display:flex;gap:10px;align-items:center}
+.preview svg{width:64px;height:64px;background:#fff;border-radius:8px;border:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=color]{width:40px;height:30px;border:1px solid var(--line);border-radius:6px;padding:1px;background:var(--paper)}
+@media (max-width:820px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 64vh auto;height:auto;gap:12px}
+  aside.side{max-height:none;min-height:420px;order:3}
+  main.stage{order:2}
+  .jobpick{flex-wrap:wrap}
+  .jobpick select{flex:1 1 160px}
+  .savestate{white-space:normal}
+  .tgroup{flex-wrap:wrap}
+  .tbtn kbd{display:none}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 C5 8 8 5 13 3 C12 8 9 11 3 13Z" fill="#fff" opacity=".9"/><path d="M3 13 L10 6" stroke="#8b4334" stroke-width="1"/></svg></span>Plan Studio <small>The Plant Shack</small></div>
+    <div class="jobpick">
+      <label class="lbl" for="jobSelect">Job</label>
+      <select id="jobSelect"></select>
+      <button class="btn small" id="newJobBtn">New job</button>
+      <span class="savestate" id="saveState">Connecting…</span>
+    </div>
+    <div class="hbtns">
+      <button class="btn primary" id="exportBtn">Export PDF</button>
+    </div>
+  </header>
+
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="plants" id="tab-plants">Plants</button>
+      <button class="tab" data-tab="sheets" id="tab-sheets">Sheets</button>
+      <button class="tab" data-tab="schedule" id="tab-schedule">Schedule</button>
+      <button class="tab" data-tab="job" id="tab-job">Job</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <svg id="cv" xmlns="http://www.w3.org/2000/svg">
+      <defs id="ulDefs"></defs>
+      <defs id="symDefs"></defs>
+      <g id="world"></g>
+    </svg>
+    <div class="toolbar">
+      <div class="tgroup viewpick"><select id="viewSelect" aria-label="View"></select></div>
+      <div class="tgroup" id="toolGroup">
+        <button class="tbtn" data-tool="select" title="Select and move (V)"><svg viewBox="0 0 16 16"><path d="M3 2 L13 8 L8.5 9 L11 14 L9.3 14.8 L6.8 9.8 L3 12.5Z" fill="currentColor"/></svg>Select <kbd>V</kbd></button>
+        <button class="tbtn" data-tool="place" title="Place plants (P)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg>Plant <kbd>P</kbd></button>
+        <button class="tbtn" data-tool="row" title="Plant a row: drag a line (R)"><svg viewBox="0 0 16 16"><circle cx="3" cy="12" r="2.2" fill="currentColor"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/><circle cx="13" cy="4" r="2.2" fill="currentColor"/></svg>Row <kbd>R</kbd></button>
+        <button class="tbtn" data-tool="measure" title="Measure, or set the scale (M)"><svg viewBox="0 0 16 16"><path d="M2 11 L11 2 L14 5 L5 14Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 8 l1.5 1.5 M7 6 l1.5 1.5 M9 4 l1.5 1.5" stroke="currentColor" stroke-width="1.2"/></svg>Measure <kbd>M</kbd></button>
+        <button class="tbtn" data-tool="line" title="Line: click points, double-click or Enter to finish (L)"><svg viewBox="0 0 16 16"><path d="M2 13 L7 5 L14 9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="2" cy="13" r="1.4" fill="currentColor"/><circle cx="7" cy="5" r="1.4" fill="currentColor"/><circle cx="14" cy="9" r="1.4" fill="currentColor"/></svg>Line <kbd>L</kbd></button>
+        <button class="tbtn" data-tool="rect" title="Box: drag a rectangle (B)"><svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Box <kbd>B</kbd></button>
+        <button class="tbtn" data-tool="bed" title="Garden bed: click around the edge, click the first point to close (D)"><svg viewBox="0 0 16 16"><path d="M2 10 C2 4 9 2 13 5 C16 8 12 14 7 13 C4 13 2 12 2 10Z" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="1.4"/></svg>Bed <kbd>D</kbd></button>
+        <button class="tbtn" data-tool="pan" title="Pan (H, or hold Space)"><svg viewBox="0 0 16 16"><path d="M8 1 L10 4 H9 V7 H12 V6 L15 8 L12 10 V9 H9 V12 H10 L8 15 L6 12 H7 V9 H4 V10 L1 8 L4 6 V7 H7 V4 H6Z" fill="currentColor"/></svg>Pan <kbd>H</kbd></button>
+      </div>
+      <div class="tgroup" id="sheetOpts" hidden><span class="lbl" style="padding:0 6px">Scale</span><select id="tbScale" aria-label="Sheet scale"></select><span class="lbl" style="padding:0 6px">Rotate</span><select id="tbRot" aria-label="Rotate plan"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></div>
+      <div class="tgroup" id="rowOpts" hidden><span class="lbl" style="padding:0 6px">Spacing</span><input type="number" id="rowSpacing" step="0.1" min="0.1" style="width:64px"><span class="note" style="padding:0 6px 0 4px">m</span></div>
+      <div class="tgroup" id="draftOpts" hidden><button class="tbtn on" id="draftDone" title="Finish (Enter)">Finish</button><button class="tbtn" id="draftUndo" title="Remove last point (Backspace)">Back a point</button><button class="tbtn" id="draftCancel" title="Throw this one away">Cancel</button></div>
+      <div class="tgroup curplant" id="curPlant" hidden></div>
+      <div class="tgroup">
+        <button class="tbtn" id="undoBtn" title="Undo (Ctrl+Z)">Undo</button>
+        <button class="tbtn" id="redoBtn" title="Redo (Ctrl+Shift+Z)">Redo</button>
+        <button class="tbtn" id="fitBtn" title="Fit to screen (F)">Fit <kbd>F</kbd></button>
+      </div>
+    </div>
+    <div class="empty" id="emptyState" hidden>
+      <div class="card">
+        <div class="lbl">Start a plan</div>
+        <div>Load the builder's plan (PDF or image). It becomes the faded background you draw on.</div>
+        <label class="btn primary" style="text-align:center">Load builder's plan<input type="file" id="emptyFile" accept="application/pdf,image/*" hidden></label>
+        <div class="note" style="text-align:center">or</div>
+        <button class="btn" id="emptyGrid">Start on a blank grid</button>
+        <div class="note">A 1 m grid you draw on with Line, Box and Bed. You can change its size under Job.</div>
+      </div>
+    </div>
+    <div class="lenbox" id="lenBox" hidden><span class="lbl">Length</span><input type="text" id="lenVal" inputmode="decimal" aria-label="Length of this side"><span>m</span></div>
+    <div class="selbar" id="selBar" hidden></div>
+    <div class="dialog" id="dialog" hidden></div>
+    <div class="statusbar" id="statusBar"></div>
+    <div class="busy" id="busy" hidden><div id="busyText">Working…</div></div>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+/* Plan Studio website: sign-in screen and saving through Supabase.
+   The app itself is the same file used inside Claude. It asks for claude.use('db'), 'assets' and
+   'downloads'; on the website this file answers those with Supabase, once a staff member has signed in. */
+(function () {
+  const C = window.PS_CONFIG || {};
+  const sb = supabase.createClient(C.url, C.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } });
+  window.psSupabase = sb;
+
+  /* ---------- saving: same shape the app already uses ---------- */
+  const wrap = rows => ({ docs: rows.map(r => ({ id: r.id, data: () => r.data })), metadata: { fromCache: false } });
+  const colGet = async name => {
+    const out = []; const step = 1000;
+    for (let from = 0; ; from += step) {
+      const { data, error } = await sb.from('docs').select('id,data').eq('collection', name).range(from, from + step - 1);
+      if (error) throw error; out.push(...data); if (data.length < step) break;
+    }
+    return wrap(out);
+  };
+  const db = {
+    collection: name => ({
+      get: () => colGet(name),
+      onSnapshot(cb, err) {
+        let live = true;
+        const load = () => colGet(name).then(s => { if (live) cb(s); }).catch(e => err && err(e));
+        load();
+        const ch = sb.channel('docs-' + name + '-' + Math.random().toString(36).slice(2))
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'docs', filter: 'collection=eq.' + name }, () => load())
+          .subscribe();
+        return () => { live = false; sb.removeChannel(ch); };
+      }
+    }),
+    doc: path => {
+      const i = path.indexOf('/'), col = path.slice(0, i), id = path.slice(i + 1);
+      return {
+        async get() { const { data, error } = await sb.from('docs').select('data').eq('collection', col).eq('id', id).maybeSingle(); if (error) throw error; return { exists: !!data, data: () => (data ? data.data : undefined) }; },
+        async set(v) { const { error } = await sb.from('docs').upsert({ collection: col, id, data: v, updated_at: new Date().toISOString() }); if (error) throw error; },
+        async delete() { const { error } = await sb.from('docs').delete().eq('collection', col).eq('id', id); if (error) throw error; }
+      };
+    }
+  };
+  const assets = {
+    async upload(blob, opt) {
+      const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()).replace(/[^a-z0-9]/gi, '');
+      const { error } = await sb.storage.from('assets').upload(id, blob, { contentType: (opt && opt.type) || blob.type || 'application/octet-stream', upsert: false });
+      if (error) throw error; return { id };
+    }
+  };
+  window.psFetchBlob = async id => { const { data, error } = await sb.storage.from('assets').download(id); if (error) throw error; return data; };
+  const downloads = {
+    async save({ filename, data }) {
+      const url = URL.createObjectURL(data); const a = document.createElement('a'); a.href = url; a.download = filename || 'download';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  };
+
+  /* ---------- sign-in gate: the app waits here until a staff member is signed in ---------- */
+  let ready; const signedIn = new Promise(r => ready = r);
+  window.claude = { use: async n => { await signedIn; return { db, assets, downloads }[n]; } };
+
+  const css = `.gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#e9ece6;font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;padding:16px}
+  .gate[hidden]{display:none}.gate .box{background:#fff;border:1px solid #d5dad2;border-radius:12px;padding:26px 24px;width:100%;max-width:380px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  .gate h1{font-size:22px;margin:0 0 4px;color:#1d2a20}.gate p{margin:6px 0 14px;color:#56625a;font-size:14px;line-height:1.45}
+  .gate input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #c5ccc2;border-radius:8px;font-size:15px;margin-bottom:10px}
+  .gate button{width:100%;padding:11px 12px;border-radius:8px;font-size:15px;cursor:pointer;border:1px solid #8b4334;background:#8b4334;color:#fff;margin-bottom:8px}
+  .gate button.alt{background:#fff;color:#1d2a20;border-color:#c5ccc2}.gate .msg{font-size:14px;color:#1f6a3a;min-height:1em}.gate .err{color:#a33}
+  .gate .logo{display:block;height:44px;margin:0 0 14px}
+  .ps-signout{margin-left:10px;font-size:12px;color:inherit;opacity:.7;background:none;border:0;cursor:pointer;text-decoration:underline;font-family:inherit;text-transform:none;letter-spacing:0}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const gate = document.createElement('div'); gate.className = 'gate'; gate.hidden = true;
+  gate.innerHTML = `<div class="box" role="dialog" aria-label="Sign in">
+    ${C.logo ? `<img class="logo" src="${C.logo}" alt="">` : ''}<h1>Plan Studio</h1><p>Sign in with your work email to open your planting plans.</p>
+    <div id="g-in">${C.google ? `<button type="button" id="g-google" class="alt">Sign in with Google</button><p style="text-align:center;margin:4px 0 10px">or</p>` : ''}
+    <input type="email" id="g-email" placeholder="you@theplantshack.com.au" autocomplete="email"><button type="button" id="g-send">Email me a sign-in link</button></div>
+    <div id="g-out" hidden><p id="g-who"></p><button type="button" id="g-signout" class="alt">Use a different email</button></div>
+    <div class="msg" id="g-msg"></div></div>`;
+  const show = () => { if (!gate.isConnected) document.body.appendChild(gate); gate.hidden = false; };
+  const $g = s => gate.querySelector(s);
+  const msg = (t, bad) => { const m = $g('#g-msg'); m.textContent = t || ''; m.className = 'msg' + (bad ? ' err' : ''); };
+  const here = location.origin + location.pathname;
+
+  gate.addEventListener('click', async e => {
+    if (e.target.id === 'g-send') {
+      const email = $g('#g-email').value.trim(); if (!/.+@.+\..+/.test(email)) { msg('Type your email address first.', true); return; }
+      e.target.disabled = true; msg('Sending…');
+      const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: here, shouldCreateUser: true } });
+      e.target.disabled = false; msg(error ? 'Could not send: ' + error.message : 'Check your email and click the link to sign in. You can close this tab.', !!error);
+    }
+    if (e.target.id === 'g-google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here } }); if (error) msg(error.message, true); }
+    if (e.target.id === 'g-signout') { await sb.auth.signOut(); location.reload(); }
+  });
+  gate.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'g-email') $g('#g-send').click(); });
+
+  let started = false;
+  async function check(session) {
+    if (started) return;
+    if (!session) { $g('#g-in').hidden = false; $g('#g-out').hidden = true; show(); return; }
+    const email = session.user.email || '';
+    const { data, error } = await sb.rpc('am_i_staff');
+    if (error || !data) {
+      $g('#g-in').hidden = true; $g('#g-out').hidden = false;
+      $g('#g-who').textContent = error ? 'Could not check your access: ' + error.message : `${email} isn't on the Plan Studio staff list yet. Ask Blake to add you.`;
+      show(); return;
+    }
+    started = true; gate.hidden = true; ready();
+    const brand = document.querySelector('.brand');
+    if (brand && !brand.querySelector('.ps-signout')) { const b = document.createElement('button'); b.className = 'ps-signout'; b.textContent = 'Sign out'; b.title = email; b.onclick = async () => { await sb.auth.signOut(); location.reload(); }; brand.appendChild(b); }
+  }
+  const boot = async () => {
+    const q = new URLSearchParams(location.search);
+    if (q.get('error_description')) msg(q.get('error_description'), true);
+    const { data } = await sb.auth.getSession(); await check(data.session);
+    if (location.search.includes('code=')) history.replaceState(null, '', here);
+    sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN') check(session); });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js"></script>
+<script>
+(() => {
+'use strict';
+const LOGO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAEWAyADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDyOiiivmT9ECiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAr3vwr8KPhTa/A/S/H3xK8V6np76kZPItbRlBba5UBF2MzHAyT0Ga8ErqPFfiyPxJ4f8K6dHaS239iaZ9gcNJuSRvMZt6j+HIYZ+laU5RjdtXOfEQnPljB2V9Wj3j4a/CL4CfE2fU4PDt/4xlawCGR7t44Rh92CuFOfunrVDxx4E/Z0+G3i5fDHiN/GlxetCk7S20sbJGrE4zwOePQ1e/Yzmx4k8WW+R81tbvj6M4/rXEftT5/4aPvv+vK2/8AQK63yqgqnKr3PKgqjxkqDm+VK+/oaXxV+Fnwx0X4Iaf8QPh3q+oX8Fzepb755xIpVg2QRtBVgVxg1zXwn8NfCzxtr+meE/EP/CUWmt3jOi3NpNEbZ2GWA2lCy/KOvPNcjB42v4fhFd/D828b2VxqKaiJmY7omVNpVR0weCfpWr8FJ/s/7Q3hCTdjOoomf94Ff61hzxlUi0ux2+yqQoTUpO6u0+vkelfFf4VfB/4SzWdvqV14v1S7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UUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABUkE81tcLPbytFIvKupwRUdFAEk9xPdTma5meWQ9Wc5NR0UUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQB//Z";
+const $ = (s, r = document) => r.querySelector(s);
+const uid = (p = '') => p + Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f3 = n => (+n).toFixed(3).replace(/\.?0+$/, '') || '0';
+const f2 = n => (+n).toFixed(2).replace(/\.?0+$/, '') || '0';
+const PT_MM = 25.4 / 72;
+const SWATCHES = ['#a8c66c', '#8fb07a', '#6f9a5a', '#4f7a4a', '#375e42', '#b9d39a', '#a9b8b0', '#b7c9c4', '#8d9a7c', '#6d9a8a', '#c9c46a', '#e8dfb4', '#d9a9a0', '#b98ab0'];
+const SCALES = [10, 20, 25, 30, 40, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500];
+const FONT = 'Arial, Helvetica, sans-serif';
+
+const S = {
+  db: null, assets: null, downloads: null, conn: 'connecting',
+  lib: [], jobs: [], job: null,
+  view: 'plan', tab: 'plants', tool: 'select', curType: null, sel: new Set(), selS: new Set(), selSheet: null, selTag: null,
+  camPlan: { x: 0, y: 0, z: 0.2 }, camSheet: { x: 0, y: 0, z: 2 },
+  ulBlob: null, ulURL: null, photoBlobs: {}, photoURLs: {},
+  undo: [], redo: [], drag: null, space: false, measure: null, calib: null,
+  search: '', libFilter: 'all', libShards: {}, libShardOf: {}, editType: null, rowSpacing: null, cursor: null,
+};
+window.PlanStudio = S;
+
+/* ---------- colour + symbols ---------- */
+function hexRgb(h) { h = (h || '#888').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgbHex(r, g, b) { return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join(''); }
+function shade(h, f) { const [r, g, b] = hexRgb(h); return f < 0 ? rgbHex(r * (1 + f), g * (1 + f), b * (1 + f)) : rgbHex(r + (255 - r) * f, g + (255 - g) * f, b + (255 - b) * f); }
+function rng(seed) { let s = 7; for (const c of String(seed)) s = (s * 31 + c.charCodeAt(0)) >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function symbolA(t) {
+  const c = t.color || '#8fb07a', d = shade(c, -0.5), l = shade(c, 0.45), R = rng(t.id + t.style);
+  const sw = 0.035, st = `stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"`;
+  const P = (a, r) => [Math.cos(a) * r, Math.sin(a) * r];
+  const TAU = Math.PI * 2;
+  switch (t.style) {
+    case 'leafy': {
+      const n = 9; let p = '';
+      for (let i = 0; i < n; i++) { const a0 = i / n * TAU, a1 = (i + 1) / n * TAU; const [x0, y0] = P(a0, .88), [x1, y1] = P(a1, .88), [cx, cy] = P((a0 + a1) / 2, 1.06); p += (i ? '' : `M${f3(x0)},${f3(y0)}`) + `Q${f3(cx)},${f3(cy)} ${f3(x1)},${f3(y1)}`; }
+      let v = ''; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + R(); const [x, y] = P(a, .55), [qx, qy] = P(a + .5, .3); v += `M${f3(qx)},${f3(qy)}Q${f3(x * .7)},${f3(y * .7)} ${f3(x)},${f3(y)}`; }
+      return `<path d="${p}Z" fill="${c}" ${st}/><path d="${v}" stroke="${d}" stroke-width="${sw * .8}" fill="none" opacity=".55" stroke-linecap="round"/>`;
+    }
+    case 'flower': {
+      const fc = t.accent || '#e3a3b8', fd = shade(fc, -0.35);
+      let s = `<circle r=".95" fill="${c}" ${st}/>`;
+      const n = 6; for (let i = 0; i < n; i++) { const a = i / n * TAU + R() * .5, r = .3 + R() * .38; const [x, y] = P(a, r); s += `<circle cx="${f3(x)}" cy="${f3(y)}" r=".15" fill="${fc}" stroke="${fd}" stroke-width="${sw * .7}"/>`; }
+      return s + `<circle r=".13" fill="${fc}" stroke="${fd}" stroke-width="${sw * .7}"/>`;
+    }
+    case 'tree': {
+      const n = 11; let p = '';
+      for (let i = 0; i < n; i++) { const a0 = i / n * TAU, a1 = (i + 1) / n * TAU; const [x0, y0] = P(a0, .86), [x1, y1] = P(a1, .86), [cx, cy] = P((a0 + a1) / 2, 1.1); p += (i ? '' : `M${f3(x0)},${f3(y0)}`) + `Q${f3(cx)},${f3(cy)} ${f3(x1)},${f3(y1)}`; }
+      let rad = ''; for (let i = 0; i < 7; i++) { const [x, y] = P(i / 7 * TAU + .3, .8); rad += `M0,0L${f3(x)},${f3(y)}`; }
+      return `<path d="${p}Z" fill="${c}" fill-opacity=".85" ${st}/><path d="${rad}" stroke="${d}" stroke-width="${sw * .8}" fill="none" opacity=".7"/><circle r=".06" fill="${d}"/>`;
+    }
+    case 'fanpalm': {
+      const n = 22; let p = '';
+      for (let i = 0; i < n * 2; i++) { const [x, y] = P(i / (n * 2) * TAU, i % 2 ? .85 : 1); p += (i ? 'L' : 'M') + f3(x) + ',' + f3(y); }
+      let rad = ''; for (let i = 0; i < 9; i++) { const [x, y] = P(i / 9 * TAU + .2, .84); rad += `M0,0L${f3(x)},${f3(y)}`; }
+      return `<path d="${p}Z" fill="${c}" ${st}/><path d="${rad}" stroke="${d}" stroke-width="${sw}" fill="none"/><circle r=".07" fill="${d}"/>`;
+    }
+    case 'palm': {
+      const n = 8; let s = '';
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 360 + R() * 12;
+        let lf = ''; for (let k = 1; k < 7; k++) { const x = k * .13; lf += `M${f3(x)},0L${f3(x + .07)},${f3(-.13 + k * .01)}M${f3(x)},0L${f3(x + .07)},${f3(.13 - k * .01)}`; }
+        s += `<g transform="rotate(${f2(a)})"><path d="M0,0 C.25,-.2 .7,-.16 1,0 C.7,.16 .25,.2 0,0Z" fill="${c}" ${st}/><path d="M0,0L.97,0${lf}" stroke="${d}" stroke-width="${sw * .7}" fill="none"/></g>`;
+      }
+      return s + `<circle r=".08" fill="${d}"/>`;
+    }
+    case 'cycad': {
+      const n = 10; let s = '';
+      for (let i = 0; i < n; i++) {
+        const a = i / n * 360;
+        let v = ''; for (let k = 1; k < 6; k++) { const x = .12 + k * .14; v += `M${f3(x)},0L${f3(x - .08)},-.08M${f3(x)},0L${f3(x - .08)},.08`; }
+        s += `<g transform="rotate(${f2(a)})"><path d="M.04,0 C.25,-.17 .7,-.11 1,0 C.7,.11 .25,.17 .04,0Z" fill="${c}" ${st}/><path d="M.06,0L.95,0${v}" stroke="${d}" stroke-width="${sw * .6}" fill="none"/></g>`;
+      }
+      return s;
+    }
+    case 'succulent': {
+      const n = 8; let p = '';
+      for (let i = 0; i < n * 2; i++) { const [x, y] = P(i / (n * 2) * TAU - Math.PI / 2, i % 2 ? .42 : 1); p += (i ? 'L' : 'M') + f3(x) + ',' + f3(y); }
+      return `<path d="${p}Z" fill="${c}" ${st}/><circle r=".17" fill="${l}" ${st}/>`;
+    }
+    case 'strappy': {
+      let p = ''; const n = 18;
+      for (let i = 0; i < n; i++) { const a = i / n * TAU + R() * .2, r = .78 + R() * .22; const [x, y] = P(a, r), [qx, qy] = P(a + .28, r * .55); p += `M0,0Q${f3(qx)},${f3(qy)} ${f3(x)},${f3(y)}`; }
+      return `<circle r=".9" fill="${c}" fill-opacity=".35"/><path d="${p}" stroke="${d}" stroke-width="${sw * 1.7}" fill="none" stroke-linecap="round"/><path d="${p}" stroke="${c}" stroke-width="${sw * .8}" fill="none" stroke-linecap="round"/>`;
+    }
+    case 'rosette': {
+      let s = '';
+      [[1, 7, 0], [.7, 6, .5], [.42, 5, .2]].forEach(([r, n, o], k) => {
+        for (let i = 0; i < n; i++) { const a = i / n * 360 + o * 60; s += `<path transform="rotate(${f2(a)})" d="M0,0 C${f3(r * .3)},${f3(-r * .34)} ${f3(r * .85)},${f3(-r * .24)} ${f3(r)},0 C${f3(r * .85)},${f3(r * .24)} ${f3(r * .3)},${f3(r * .34)} 0,0Z" fill="${k === 2 ? l : c}" ${st}/>`; }
+      });
+      return s;
+    }
+    case 'broadleaf': {
+      const n = 6; let s = '';
+      for (let i = 0; i < n; i++) { const a = i / n * 360 + R() * 20; s += `<g transform="rotate(${f2(a)})"><path d="M.08,0 C.3,-.4 .85,-.33 1,0 C.85,.33 .3,.4 .08,0Z" fill="${c}" ${st}/><path d="M.1,0L.92,0" stroke="${d}" stroke-width="${sw * .7}"/></g>`; }
+      return s;
+    }
+    case 'groundcover': {
+      let s = `<circle r=".95" fill="${c}" fill-opacity=".6" stroke="${d}" stroke-width="${sw}" stroke-dasharray=".09 .07"/>`;
+      for (let i = 0; i < 7; i++) { const a = R() * TAU, r = Math.sqrt(R()) * .65; const [x, y] = P(a, r); s += `<circle cx="${f3(x)}" cy="${f3(y)}" r=".09" fill="${d}" opacity=".55"/>`; }
+      return s;
+    }
+    default:
+      return `<circle r=".95" fill="${c}" ${st}/><circle r=".45" cx="-.22" cy="-.22" fill="${l}" opacity=".35"/>`;
+  }
+}
+/* Extra symbol looks: each base symbol has versions A (the original), B and C. Stored in style as 'flower', 'flower-b', 'flower-c'. */
+const STYLE_BASES = [['shrub', 'Shrub'], ['leafy', 'Leafy shrub'], ['flower', 'Flowering shrub'], ['tree', 'Tree canopy'], ['fanpalm', 'Fan palm'], ['palm', 'Feather palm'], ['cycad', 'Cycad / spiky'], ['succulent', 'Succulent'], ['strappy', 'Strappy / grass'], ['rosette', 'Rosette'], ['broadleaf', 'Big leaf'], ['groundcover', 'Groundcover']];
+const STYLES = STYLE_BASES.flatMap(([v, n]) => [[v, n + ' A'], [v + '-b', n + ' B'], [v + '-c', n + ' C']]);
+function styleBase(s) { return String(s || 'shrub').split('-')[0]; }
+function styleName(s) { return (STYLES.find(x => x[0] === s) || STYLES.find(x => x[0] === styleBase(s)) || ['', 'Shrub A'])[1]; }
+function symbolMarkup(t) {
+  const base = styleBase(t.style), v = String(t.style || '').split('-')[1];
+  let m = (v === 'b' || v === 'c') && SYM_VARIANTS[base + '-' + v] ? SYM_VARIANTS[base + '-' + v](t) : symbolA({ ...t, style: base });
+  return t.opacity != null && t.opacity < 1 ? fadeFills(m, t.opacity) : m;
+}
+/* See-through: fade only the fill colour, keep the outlines and lines at full strength. */
+function fadeFills(m, k) {
+  return m.replace(/<(path|circle|rect|polygon|ellipse)\b[^>]*>/g, tag => {
+    if (!/\sfill="(?!none)[^"]+"/.test(tag)) return tag;
+    if (/fill-opacity="/.test(tag)) return tag.replace(/fill-opacity="([^"]+)"/, (_, v) => `fill-opacity="${f3(+v * k)}"`);
+    return tag.replace(/\sfill="/, ` fill-opacity="${f3(k)}" fill="`);
+  });
+}
+function symKit(t) {
+  const c = t.color || '#8fb07a', d = shade(c, -0.5), l = shade(c, 0.45), R = rng(t.id + t.style);
+  const sw = 0.035, st = `stroke="${d}" stroke-width="${sw}" stroke-linejoin="round"`;
+  const P = (a, r) => [Math.cos(a) * r, Math.sin(a) * r], TAU = Math.PI * 2;
+  const scallop = (n, r0, r1, rot = 0) => { let p = ''; for (let i = 0; i < n; i++) { const a0 = i / n * TAU + rot, a1 = (i + 1) / n * TAU + rot; const [x0, y0] = P(a0, r0), [x1, y1] = P(a1, r0), [cx, cy] = P((a0 + a1) / 2, r1); p += (i ? '' : `M${f3(x0)},${f3(y0)}`) + `Q${f3(cx)},${f3(cy)} ${f3(x1)},${f3(y1)}`; } return p + 'Z'; };
+  const star = (n, r0, r1, rot = -Math.PI / 2) => { let p = ''; for (let i = 0; i < n * 2; i++) { const [x, y] = P(i / (n * 2) * TAU + rot, i % 2 ? r0 : r1); p += (i ? 'L' : 'M') + f3(x) + ',' + f3(y); } return p + 'Z'; };
+  const leaf = (len, w, a, x0 = .06) => `<path transform="rotate(${f2(a)})" d="M${x0},0 C${f3(len * .3)},${f3(-w)} ${f3(len * .85)},${f3(-w * .8)} ${f3(len)},0 C${f3(len * .85)},${f3(w * .8)} ${f3(len * .3)},${f3(w)} ${x0},0Z" fill="${c}" ${st}/>`;
+  return { c, d, l, R, sw, st, P, TAU, scallop, star, leaf };
+}
+const SYM_VARIANTS = {
+  'shrub-b': t => { const { c, l, st, scallop } = symKit(t); return `<path d="${scallop(8, .84, 1.04)}" fill="${c}" ${st}/><circle r=".4" cx="-.2" cy="-.22" fill="${l}" opacity=".35"/>`; },
+  'shrub-c': t => { const { c, d, R, P, TAU, st } = symKit(t); let s = `<circle r=".95" fill="${c}" ${st}/>`; for (let i = 0; i < 16; i++) { const [x, y] = P(R() * TAU, Math.sqrt(R()) * .72); s += `<circle cx="${f3(x)}" cy="${f3(y)}" r=".05" fill="${d}" opacity=".55"/>`; } return s; },
+  'leafy-b': t => { const { c, d, sw, st, scallop } = symKit(t); return `<path d="${scallop(14, .9, 1.04)}" fill="${c}" ${st}/><path d="${scallop(9, .5, .6, .3)}" fill="none" stroke="${d}" stroke-width="${sw * .8}" opacity=".5"/>`; },
+  'leafy-c': t => { const { c, d, sw, st, star, P, TAU } = symKit(t); let v = ''; for (let i = 0; i < 6; i++) { const [x, y] = P(i / 6 * TAU + .3, .7); v += `M0,0L${f3(x)},${f3(y)}`; } return `<path d="${star(16, .8, 1)}" fill="${c}" ${st}/><path d="${v}" stroke="${d}" stroke-width="${sw * .8}" opacity=".55"/>`; },
+  'flower-b': t => { const { c, R, P, TAU, sw, st } = symKit(t); const fc = t.accent || '#e3a3b8', fd = shade(fc, -0.35); let s = `<circle r=".95" fill="${c}" ${st}/>`; for (let i = 0; i < 14; i++) { const [x, y] = P(R() * TAU, .15 + Math.sqrt(R()) * .62); s += `<circle cx="${f3(x)}" cy="${f3(y)}" r=".085" fill="${fc}" stroke="${fd}" stroke-width="${sw * .5}"/>`; } return s; },
+  'flower-c': t => { const { c, P, TAU, sw, st, scallop } = symKit(t); const fc = t.accent || '#e3a3b8', fd = shade(fc, -0.35); let s = `<path d="${scallop(9, .86, 1.02)}" fill="${c}" ${st}/>`; [[0, 0], [.42, .3], [-.38, .36], [.08, -.48]].forEach(([cx, cy]) => { let p = ''; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; const [x, y] = P(a, .16); p += `<circle cx="${f3(cx + x)}" cy="${f3(cy + y)}" r=".1" fill="${fc}" stroke="${fd}" stroke-width="${sw * .5}"/>`; } s += p + `<circle cx="${cx}" cy="${cy}" r=".07" fill="${shade(fc, .5)}"/>`; }); return s; },
+  'tree-b': t => { const { c, d, sw, st, scallop } = symKit(t); return `<path d="${scallop(9, .86, 1.08)}" fill="${c}" fill-opacity=".85" ${st}/><path d="${scallop(7, .55, .7, .2)}" fill="none" stroke="${d}" stroke-width="${sw * .9}" opacity=".6"/><circle r=".07" fill="${d}"/>`; },
+  'tree-c': t => { const { c, d, sw, st, scallop, P, TAU } = symKit(t); let rad = ''; for (let i = 0; i < 12; i++) { const [x0, y0] = P(i / 12 * TAU, .12), [x, y] = P(i / 12 * TAU, i % 2 ? .55 : .8); rad += `M${f3(x0)},${f3(y0)}L${f3(x)},${f3(y)}`; } return `<path d="${scallop(20, .9, 1.02)}" fill="${c}" fill-opacity=".8" ${st}/><path d="${rad}" stroke="${d}" stroke-width="${sw * .7}" opacity=".6"/><circle r=".1" fill="none" stroke="${d}" stroke-width="${sw}"/>`; },
+  'fanpalm-b': t => { const { c, d, sw, st, P } = symKit(t); let s = ''; for (let i = 0; i < 7; i++) { const a = i / 7 * 360; let p = 'M0,0'; for (let k = 0; k <= 6; k++) { const aa = (-24 + k * 8) * Math.PI / 180; const [x, y] = P(aa, k % 2 ? .86 : 1); p += `L${f3(x)},${f3(y)}`; } s += `<g transform="rotate(${f2(a)})"><path d="${p}Z" fill="${c}" ${st}/><path d="M0,0L.9,0" stroke="${d}" stroke-width="${sw * .7}"/></g>`; } return s + `<circle r=".08" fill="${d}"/>`; },
+  'fanpalm-c': t => { const { c, d, sw, st, star, P, TAU } = symKit(t); let rad = ''; for (let i = 0; i < 16; i++) { const [x, y] = P(i / 16 * TAU, .7); rad += `M0,0L${f3(x)},${f3(y)}`; } return `<path d="${star(32, .78, .95, 0)}" fill="${c}" ${st}/><circle r=".35" fill="${shade(c, .2)}" stroke="${d}" stroke-width="${sw * .7}"/><path d="${rad}" stroke="${d}" stroke-width="${sw * .6}" opacity=".8"/>`; },
+  'palm-b': t => { const { c, d, sw, R } = symKit(t); let s = ''; for (let i = 0; i < 12; i++) { const a = i / 12 * 360 + R() * 10; s += `<g transform="rotate(${f2(a)})"><path d="M0,0 C.3,-.08 .7,-.07 1,0 C.7,.07 .3,.08 0,0Z" fill="${c}" stroke="${d}" stroke-width="${sw * .8}"/><path d="M0,0L.97,0" stroke="${d}" stroke-width="${sw * .6}"/></g>`; } return s + `<circle r=".07" fill="${d}"/>`; },
+  'palm-c': t => { const { c, d, sw, R } = symKit(t); let s = ''; for (let i = 0; i < 7; i++) { const a = i / 7 * 360 + R() * 14; let lf = ''; for (let k = 1; k < 7; k++) { const x = k * .13, y = -.12 * Math.sin(k / 7 * Math.PI); lf += `M${f3(x)},${f3(y)}L${f3(x + .05)},${f3(y - .15)}M${f3(x)},${f3(y)}L${f3(x + .05)},${f3(y + .12)}`; } s += `<g transform="rotate(${f2(a)})"><path d="M0,0 Q.5,-.38 .98,-.05 Q.5,-.05 0,0Z" fill="${c}" stroke="${d}" stroke-width="${sw}"/><path d="M0,0Q.5,-.22 .97,-.05${lf}" stroke="${d}" stroke-width="${sw * .6}" fill="none"/></g>`; } return s + `<circle r=".08" fill="${d}"/>`; },
+  'cycad-b': t => { const { c, d, sw, st } = symKit(t); let s = ''; for (let i = 0; i < 16; i++) { s += `<g transform="rotate(${f2(i / 16 * 360)})"><path d="M.05,0 C.3,-.07 .7,-.05 1,0 C.7,.05 .3,.07 .05,0Z" fill="${c}" ${st}/></g>`; } return s + `<circle r=".14" fill="${shade(c, .3)}" ${st}/>`; },
+  'cycad-c': t => { const { c, d, l, sw } = symKit(t); let s = ''; for (let i = 0; i < 12; i++) { s += `<g transform="rotate(${f2(i / 12 * 360)})"><path d="M.04,0 C.25,-.15 .7,-.1 1,0 C.7,.1 .25,.15 .04,0Z" fill="${i % 2 ? l : c}" stroke="${d}" stroke-width="${sw}"/><path d="M.06,0L.95,0" stroke="${d}" stroke-width="${sw * .6}"/></g>`; } return s + `<circle r=".09" fill="${d}"/>`; },
+  'succulent-b': t => { const { c, l, st, star } = symKit(t); return `<path d="${star(12, .5, 1)}" fill="${c}" ${st}/><path d="${star(6, .2, .45, 0)}" fill="${l}" ${st}/>`; },
+  'succulent-c': t => { const { c, l, st, star } = symKit(t); let s = ''; [[-.35, -.25, .62], [.38, -.18, .55], [0, .38, .6]].forEach(([x, y, r]) => { s += `<g transform="translate(${x} ${y}) scale(${r})"><path d="${star(7, .45, 1)}" fill="${c}" ${st.replace(/stroke-width="[^"]+"/, `stroke-width="${f3(.035 / r)}"`)}/><circle r=".18" fill="${l}"/></g>`; }); return s; },
+  'strappy-b': t => { const { c, d, sw, R, P, TAU } = symKit(t); let p = ''; for (let i = 0; i < 26; i++) { const a = i / 26 * TAU + R() * .15, r = .7 + R() * .3; const [x, y] = P(a, r); p += `M0,0L${f3(x)},${f3(y)}`; } return `<path d="${p}" stroke="${d}" stroke-width="${sw * 1.5}" stroke-linecap="round"/><path d="${p}" stroke="${c}" stroke-width="${sw * .7}" stroke-linecap="round"/>`; },
+  'strappy-c': t => { const { c, d, sw, R, P, TAU } = symKit(t); let p = ''; for (let i = 0; i < 22; i++) { const a = i / 22 * TAU, r = .85 + R() * .15; const [x, y] = P(a, r), [qx, qy] = P(a - .5, r * .7); p += `M0,0Q${f3(qx)},${f3(qy)} ${f3(x)},${f3(y)}`; } return `<circle r=".95" fill="${c}" fill-opacity=".55" stroke="${d}" stroke-width="${sw * .7}"/><path d="${p}" stroke="${d}" stroke-width="${sw}" fill="none" stroke-linecap="round" opacity=".8"/>`; },
+  'rosette-b': t => { const { c, l, st, leaf } = symKit(t); let s = ''; [[1, 9, 0], [.78, 8, .5], [.55, 7, .2], [.32, 5, .7]].forEach(([r, n, o], k) => { for (let i = 0; i < n; i++) s += leaf(r, r * .22, i / n * 360 + o * 40, 0).replace(`fill="${c}"`, `fill="${k > 2 ? l : c}"`); }); return s; },
+  'rosette-c': t => { const { c, l, st, P, TAU } = symKit(t); let s = ''; [[1, 8, 0, c], [.62, 6, .4, l]].forEach(([r, n, o, f]) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + o; const [x, y] = P(a, r), [x1, y1] = P(a - .22, r * .3), [x2, y2] = P(a + .22, r * .3); s += `<path d="M${f3(x1)},${f3(y1)}L${f3(x)},${f3(y)}L${f3(x2)},${f3(y2)}Z" fill="${f}" ${st}/>`; } }); return s + `<circle r=".12" fill="${l}" ${st}/>`; },
+  'broadleaf-b': t => { const { d, sw, R, leaf } = symKit(t); let s = ''; for (let i = 0; i < 4; i++) { const a = i * 90 + 20 + R() * 15; s += leaf(1, .5, a) + `<path transform="rotate(${f2(a)})" d="M.1,0L.94,0M.4,0L.6,-.22M.6,0L.78,-.16M.4,0L.6,.22M.6,0L.78,.16" stroke="${d}" stroke-width="${sw * .7}" fill="none"/>`; } return s; },
+  'broadleaf-c': t => { const { d, sw, R, leaf } = symKit(t); let s = ''; for (let i = 0; i < 9; i++) { const a = i / 9 * 360 + R() * 10; s += leaf(1, .17, a) + `<path transform="rotate(${f2(a)})" d="M.1,0L.92,0" stroke="${d}" stroke-width="${sw * .6}"/>`; } return s; },
+  'groundcover-b': t => { const { c, d, sw, id } = { ...symKit(t), id: 'gc' + Math.round(rng(t.id)() * 1e6) }; let h = ''; for (let k = -1.2; k <= 1.2; k += .18) h += `M${f3(k - 1)},-1L${f3(k + 1)},1`; return `<clipPath id="${id}"><circle r=".95"/></clipPath><circle r=".95" fill="${c}" fill-opacity=".55"/><path d="${h}" stroke="${d}" stroke-width="${sw * .7}" opacity=".55" clip-path="url(#${id})"/><circle r=".95" fill="none" stroke="${d}" stroke-width="${sw}"/>`; },
+  'groundcover-c': t => { const { c, d, sw, R, P, TAU, scallop } = symKit(t); let s = `<path d="${scallop(12, .82, 1.02, R())}" fill="${c}" fill-opacity=".65" stroke="${d}" stroke-width="${sw}" stroke-dasharray=".08 .06"/>`; for (let i = 0; i < 12; i++) { const [x, y] = P(R() * TAU, Math.sqrt(R()) * .65); s += `<path d="M${f3(x - .07)},${f3(y)}L${f3(x + .07)},${f3(y)}M${f3(x)},${f3(y - .07)}L${f3(x)},${f3(y + .07)}" stroke="${d}" stroke-width="${sw * .8}" opacity=".6"/>`; } return s; },
+};
+/* Symbol picker: every symbol and its A/B/C versions, drawn in the plant's own colours. */
+function openSymPicker(t, onPick) {
+  let pop = $('#symPop'); if (!pop) { pop = document.createElement('div'); pop.id = 'symPop'; pop.className = 'sympop'; document.body.appendChild(pop); }
+  const tile = s => `<button type="button" class="symtile${s === (t.style || 'shrub') ? ' on' : ''}" data-st="${s}" title="${esc(styleName(s))}"><svg viewBox="-1.12 -1.12 2.24 2.24">${symbolMarkup({ ...t, style: s, id: t.id || 'new' })}</svg><span>${s.split('-')[1] ? s.split('-')[1].toUpperCase() : 'A'}</span></button>`;
+  pop.innerHTML = `<div class="symbox" role="dialog" aria-label="Choose a symbol"><div class="row"><b style="flex:1">Choose a symbol</b><button type="button" class="btn small" id="symClose">Close</button></div>
+    <div class="symgrid">${STYLE_BASES.map(([b, n]) => `<div class="symrow"><div class="lbl">${esc(n)}</div><div class="symtiles">${tile(b)}${tile(b + '-b')}${tile(b + '-c')}</div></div>`).join('')}</div></div>`;
+  pop.hidden = false;
+  const close = () => { pop.hidden = true; document.removeEventListener('keydown', esc1, true); };
+  const esc1 = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', esc1, true);
+  pop.onclick = e => { const b = e.target.closest('[data-st]'); if (b) { onPick(b.dataset.st); close(); return; } if (e.target === pop || e.target.id === 'symClose') close(); };
+}
+const thumbSVG = (t, cls = 'thumb') => `<svg class="${cls}" viewBox="-1.12 -1.12 2.24 2.24" aria-hidden="true">${symbolMarkup(t)}</svg>`;
+function symDefs(types) { return types.map(t => `<g id="sym-${esc(t.id)}">${symbolMarkup(t)}</g>`).join(''); }
+
+/* ---------- job model ---------- */
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function fmtDate(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return `${+d}/${+m}/${y}`; }
+function siteSize(j) { if (j?.underlay) return { w: j.underlay.w, h: j.underlay.h }; if (j?.grid) { const m = j.mmPerPx || 10; return { w: j.grid.w * 1000 / m, h: j.grid.h * 1000 / m }; } return null; }
+function newSheet(title, labels, scale, j) {
+  const u = siteSize(j); return { id: uid('s'), title, scale: scale || 125, cx: u ? u.w / 2 : 500, cy: u ? u.h / 2 : 350, labels: labels || 'tags', photo: null, tagPos: {}, anchors: {} };
+}
+function blankJob() {
+  const j = { id: 'j' + Date.now().toString(36), name: 'New job', client: '', date: today(), drawn: '', status: 'A', underlay: null, mmPerPx: null, types: {}, plants: [], sheets: [] };
+  j.sheets.push(newSheet('Full', 'none', 125, j));
+  return j;
+}
+function typeOf(id) { return S.lib.find(t => t.id === id) || S.job?.types[id] || { id, common: 'Unknown plant', botanical: '', spread: .5, style: 'shrub', color: '#bbbbbb' }; }
+function jobTypes() { const ids = new Set(S.job ? S.job.plants.map(p => p.t) : []); if (S.curType) ids.add(S.curType); return [...ids].map(typeOf); }
+function mmpp() { return S.job?.mmPerPx || 10; }
+function plantR(p) { return (typeOf(p.t).spread || .5) * 500 / mmpp(); }
+/* Sheets are laid out on A3. Printing on A4 shrinks the whole sheet to fit (A4 is A3 × 0.707),
+   so the plan inside is drawn bigger by the same amount to keep the chosen scale true on A4. */
+function paperF() { return S.job?.paper === 'A4' ? Math.SQRT1_2 : 1; }
+function paperName() { return S.job?.paper === 'A4' ? 'A4' : 'A3'; }
+function paperK(sh) { return mmpp() / sh.scale / paperF(); }
+const hasTags = sh => sh.labels === 'tags' || sh.labels === 'both', hasSched = sh => sh.labels === 'schedule' || sh.labels === 'both';
+function layout(sh) {
+  const full = sh.labels === 'none';
+  const def = hasSched(sh) ? { x: 10, y: 10, w: 232, h: 258 } : { x: 10, y: 10, w: 400, h: 258 };
+  let vp = def;
+  const cr = sh.crop;
+  if (cr && cr.w > 10 && cr.h > 10) {
+    const w = Math.min(def.w, cr.w), h = Math.min(def.h, cr.h);
+    const x = cr.x != null ? clamp(cr.x, def.x, def.x + def.w - w) : def.x + (def.w - w) / 2;
+    const y = cr.y != null ? clamp(cr.y, def.y, def.y + def.h - h) : def.y + (def.h - h) / 2;
+    vp = { x, y, w, h };
+  }
+  return { vp, def, photo: photoBox(sh), full };
+}
+/* Where the site photo sits on the paper (mm). Blake can drag it and resize it from its corners;
+   otherwise it sits in the top-right corner. The box always matches the photo's own shape. */
+const PAGE = { x0: 10, y0: 10, x1: 410, y1: 268 };
+function photoBox(sh) {
+  const ar = sh.photoAR || 0, b = sh.photoBox;
+  if (b && b.w > 5) { const w = Math.min(b.w, PAGE.x1 - PAGE.x0), h = ar ? w / ar : b.h; return { x: clamp(b.x, PAGE.x0, PAGE.x1 - w), y: clamp(b.y, PAGE.y0, Math.max(PAGE.y0, PAGE.y1 - h)), w, h }; }
+  const d = hasSched(sh) ? { x: 252, y: 10, w: 158, h: 92 } : { x: 330, y: 10, w: 80, h: 112 };
+  if (!ar) return d;
+  const w = Math.min(d.w, d.h * ar), h = w / ar; return { x: d.x + d.w - w, y: d.y, w, h };
+}
+function ensurePhotoAR(sh, href) {
+  if (!sh.photo || sh.photoAR || ensurePhotoAR.busy[sh.photo]) return; ensurePhotoAR.busy[sh.photo] = 1;
+  const im = new Image(); im.onload = () => { if (im.naturalWidth && im.naturalHeight) { sh.photoAR = im.naturalWidth / im.naturalHeight; render(); } }; im.src = href;
+}
+ensurePhotoAR.busy = {};
+function rotRad(sh) { return ((sh.rot || 0) % 360) * Math.PI / 180; }
+function toLocal(sh, x, y) { const t = rotRad(sh), c = Math.cos(t), s = Math.sin(t), dx = x - sh.cx, dy = y - sh.cy; return { u: dx * c - dy * s, v: dx * s + dy * c }; }
+function fromLocal(sh, u, v) { const t = rotRad(sh), c = Math.cos(t), s = Math.sin(t); return { x: sh.cx + u * c + v * s, y: sh.cy - u * s + v * c }; }
+function sheetWorldRect(sh) { const L = layout(sh), k = paperK(sh); const w = L.vp.w / k, h = L.vp.h / k; return { x: sh.cx - w / 2, y: sh.cy - h / 2, w, h }; }
+function sheetNo(sh) { return 'Sht-' + (S.job.sheets.indexOf(sh) + 1); }
+function serializeJob(j) {
+  const types = {}; for (const p of j.plants) types[p.t] = { ...typeOf(p.t) };
+  return {
+    v: 1, name: j.name, client: j.client, date: j.date, drawn: j.drawn, status: j.status, paper: j.paper || 'A3',
+    underlay: j.underlay, grid: j.grid || null, shapes: j.shapes || [], mmPerPx: j.mmPerPx, types,
+    plants: j.plants.map(p => { const a = [p.id, p.t, Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.r || 0)]; if (p.z) a.push(p.z); return a; }),
+    sheets: j.sheets, updatedAt: Date.now()
+  };
+}
+function parseJob(id, d) {
+  return {
+    id, name: d.name || 'Untitled', client: d.client || '', date: d.date || today(), drawn: d.drawn || '', status: d.status || 'A', paper: d.paper === 'A4' ? 'A4' : 'A3',
+    underlay: d.underlay || null, grid: d.grid || null, shapes: d.shapes || [], mmPerPx: d.mmPerPx || null, types: d.types || {},
+    plants: (d.plants || []).map(a => { const p = { id: a[0], t: a[1], x: a[2], y: a[3], r: a[4] || 0 }; if (a[5]) p.z = a[5]; return p; }),
+    sheets: (d.sheets || []).map(s => ({ tagPos: {}, anchors: {}, photo: null, labels: 'tags', scale: 125, ...s }))
+  };
+}
+
+/* ---------- tags ---------- */
+function dist2(a, b) { const dx = a.x - b.x, dy = a.y - b.y; return dx * dx + dy * dy; }
+function segX(a, b, c, d) { const o = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); const d1 = o(c, d, a), d2 = o(c, d, b), d3 = o(a, b, c), d4 = o(a, b, d); return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0)); }
+function segPoint(a, b, c, d) { const den = (a.x - b.x) * (c.y - d.y) - (a.y - b.y) * (c.x - d.x); if (!den) return a; const t = ((a.x - c.x) * (c.y - d.y) - (a.y - c.y) * (c.x - d.x)) / den; return { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) }; }
+const TAG_R = 4.2, TAG_COL = 252, TAG_TOP = 15, TAG_BOT = 240, TAG_GAP = 10.5;
+function sheetData() {
+  const j = S.job, claimed = new Set(), out = {};
+  for (const sh of j.sheets) {
+    const L = layout(sh), k = paperK(sh), wr = sheetWorldRect(sh);
+    const toP = p => { const l = toLocal(sh, p.x, p.y); return { x: L.vp.x + L.vp.w / 2 + l.u * k, y: L.vp.y + L.vp.h / 2 + l.v * k }; };
+    const inside = j.plants.filter(p => { const l = toLocal(sh, p.x, p.y); return Math.abs(l.u) <= wr.w / 2 && Math.abs(l.v) <= wr.h / 2; });
+    let tagged = [];
+    if (hasTags(sh)) { const skip = new Set(sh.skip || []); tagged = inside.filter(p => !claimed.has(p.id) && !skip.has(p.t)); tagged.forEach(p => claimed.add(p.id)); }
+    out[sh.id] = { sh, L, k, wr, toP, inside, tagged };
+  }
+  out._claimed = claimed;
+  return out;
+}
+/* Tags sit on the plan itself, next to the plants they name. Each tag is a numbered circle with
+   the names beside it; the leader runs straight from the circle to one plant of that kind. */
+function tagW(t) { return TAG_R * 2 + 3 + Math.max(t.type.common.length * 3.4 * .5, (t.type.botanical || '').length * 3.1 * .47); }
+function tagBox(t) { const w = tagW(t); return t.flip ? { x0: t.x + TAG_R - w, x1: t.x + TAG_R, y0: t.y - TAG_R - .6, y1: t.y + TAG_R + .6 } : { x0: t.x - TAG_R, x1: t.x - TAG_R + w, y0: t.y - TAG_R - .6, y1: t.y + TAG_R + .6 }; }
+function tagGeom(t) {
+  if (t.flip == null) t.flip = t.anc.x > t.x + 2;
+  const v = { x: t.anc.x - t.x, y: t.anc.y - t.y }; const len = Math.hypot(v.x, v.y) || 1, ux = v.x / len, uy = v.y / len;
+  const start = { x: t.x + ux * TAG_R, y: t.y + uy * TAG_R };
+  const inset = Math.min(t.anc.r * 0.35, len * 0.5);
+  const tip = { x: t.anc.x - ux * inset, y: t.anc.y - uy * inset };
+  t.start = start; t.elbow = start; t.tip = tip; t.dir = { x: ux, y: uy };
+  return t;
+}
+function boxHit(a, b) { return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0; }
+function segBox(p, q, b) {
+  if ((p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1) || (q.x > b.x0 && q.x < b.x1 && q.y > b.y0 && q.y < b.y1)) return true;
+  const c = [{ x: b.x0, y: b.y0 }, { x: b.x1, y: b.y0 }, { x: b.x1, y: b.y1 }, { x: b.x0, y: b.y1 }];
+  for (let i = 0; i < 4; i++) if (segX(p, q, c[i], c[(i + 1) % 4])) return true; return false;
+}
+const tagCache = new Map();
+function layoutTags(sd) {
+  const sh = sd.sh, groups = new Map(), vp = sd.L.vp, area = sd.L.def; // tags may sit anywhere on the drawing area, even outside the window
+  for (const p of sd.tagged) { if (!groups.has(p.t)) groups.set(p.t, []); groups.get(p.t).push(p); }
+  const obst = sd.inside.map(p => ({ ...sd.toP(p), r: plantR(p) * sd.k })).filter(o => o.x > vp.x - 5 && o.x < vp.x + vp.w + 5 && o.y > vp.y - 5 && o.y < vp.y + vp.h + 5);
+  const tags = [...groups].map(([t, ps]) => {
+    const pts = ps.map(p => ({ p, ...sd.toP(p), r: plantR(p) * sd.k }));
+    const pin = sh.anchors?.[t] && pts.find(q => q.p.id === sh.anchors[t]);
+    let man = sh.tagPos?.[t]; if (man && man.v !== 2) man = null; // positions saved with the old side column no longer apply
+    const anc = pin || (man ? pts.reduce((a, b) => dist2(b, man) < dist2(a, man) ? b : a) : pts[0]);
+    return { t, type: typeOf(t), count: ps.length, pts, anc, pinned: !!pin, manual: !!man, x: man ? man.x : anc.x, y: man ? man.y : anc.y };
+  });
+  const key = sh.id + '|' + (sh.photo ? 'ph' + [sd.L.photo.x, sd.L.photo.y, sd.L.photo.w, sd.L.photo.h].map(f2) : '') + vp.x + ',' + vp.y + ',' + vp.w + ',' + vp.h + '|' + tags.map(t => t.t + (t.manual ? '@' + f2(t.x) + ',' + f2(t.y) : '') + (t.pinned ? '#' + t.anc.p.id : '') + ':' + t.pts.map(q => f2(q.x) + ',' + f2(q.y)).join(';')).join('|') + '|' + obst.length;
+  const hit = tagCache.get(key);
+  if (hit) { for (const t of tags) { const h = hit.get(t.t); if (h) { t.x = h.x; t.y = h.y; t.flip = h.flip; t.anc = t.pts.find(q => q.p.id === h.anc) || t.anc; } } }
+  else {
+    const placed = [];
+    if (sh.photo && !sd.L.full) { const ph = sd.L.photo; placed.push({ box: { x0: ph.x - 1, x1: ph.x + ph.w + 1, y0: ph.y - 1, y1: ph.y + ph.h + 1 }, a: { x: -9, y: -9 }, b: { x: -9, y: -9 } }); }
+    for (const t of tags) if (t.manual) { tagGeom(t); placed.push({ box: tagBox(t), a: t.start, b: t.tip }); }
+    const auto = tags.filter(t => !t.manual).sort((a, b) => a.pts.length - b.pts.length || a.anc.y - b.anc.y);
+    const ANG = [0, -35, 35, -70, 70, 180, 145, 215, -110, 110, -90, 90];
+    for (const t of auto) {
+      let cands = t.pts;
+      if (!t.pinned && cands.length > 6) { const by = f => cands.reduce((a, b) => f(b) > f(a) ? b : a); const cx = cands.reduce((s, q) => s + q.x, 0) / cands.length, cy = cands.reduce((s, q) => s + q.y, 0) / cands.length; cands = [...new Set([by(q => q.x), by(q => -q.x), by(q => q.y), by(q => -q.y), by(q => -dist2(q, { x: cx, y: cy }))])]; }
+      if (t.pinned) cands = [t.anc];
+      let best = null;
+      for (const a of cands) for (const d0 of [9, 16, 25, 36, 50]) for (const deg of ANG) {
+        const r = deg * Math.PI / 180, d = a.r + d0 + TAG_R;
+        const c = { ...t, anc: a, x: a.x + Math.cos(r) * d, y: a.y + Math.sin(r) * d, flip: Math.cos(r) < -0.2 };
+        const bx = tagBox(c);
+        if (bx.x0 < area.x + 1 || bx.x1 > area.x + area.w - 1 || bx.y0 < area.y + 1 || bx.y1 > area.y + area.h - 1) continue;
+        tagGeom(c);
+        let sc = d0 * .6 + (c.flip ? 2 : 0) + Math.abs(deg) * .01;
+        for (const o of placed) { if (boxHit(bx, o.box)) sc += 1000; if (segX(c.start, c.tip, o.a, o.b)) sc += 400; if (segBox(c.start, c.tip, o.box)) sc += 250; if (segBox(o.a, o.b, bx)) sc += 250; }
+        for (const o of obst) {
+          if (o.x + o.r > bx.x0 && o.x - o.r < bx.x1 && o.y + o.r > bx.y0 && o.y - o.r < bx.y1) sc += 45;
+          else if (o !== a && Math.abs(o.x - a.x) + Math.abs(o.y - a.y) > .01) { const ex = c.tip.x - c.start.x, ey = c.tip.y - c.start.y, L2 = ex * ex + ey * ey || 1, u = clamp(((o.x - c.start.x) * ex + (o.y - c.start.y) * ey) / L2, 0, 1); if (Math.hypot(c.start.x + ex * u - o.x, c.start.y + ey * u - o.y) < o.r * .8) sc += 8; }
+        }
+        if (!best || sc < best.sc) best = { sc, c };
+      }
+      if (best) { Object.assign(t, { x: best.c.x, y: best.c.y, flip: best.c.flip, anc: best.c.anc }); }
+      else { t.x = Math.min(vp.x + vp.w - 40, t.anc.x + 12); t.y = t.anc.y; t.flip = false; }
+      tagGeom(t); placed.push({ box: tagBox(t), a: t.start, b: t.tip });
+    }
+    if (tagCache.size > 40) tagCache.clear();
+    tagCache.set(key, new Map(tags.map(t => [t.t, { x: t.x, y: t.y, flip: t.flip, anc: t.anc.p.id }])));
+  }
+  tags.forEach(tagGeom);
+  const crossings = [];
+  for (let i = 0; i < tags.length; i++) for (let k = i + 1; k < tags.length; k++)
+    if (segX(tags[i].start, tags[i].tip, tags[k].start, tags[k].tip)) crossings.push(segPoint(tags[i].start, tags[i].tip, tags[k].start, tags[k].tip));
+  return { tags, crossings };
+}
+
+/* ---------- sheet drawing (paper mm) ---------- */
+/* Layers, lowest first. Plants on a higher layer are drawn on top, so a tree canopy covers the shrubs under it. */
+const LAYERS = ['Groundcover', 'Grass & strappy', 'Seasonal colour', 'Small shrub', 'Feature & succulent', 'Indoor', 'Medium shrub', 'Climber', 'Large shrub', 'Palm & fern', 'Tree'];
+const STYLE_LAYER = { groundcover: 0, strappy: 1, flower: 3, succulent: 4, rosette: 4, shrub: 6, leafy: 6, broadleaf: 6, cycad: 8, palm: 9, fanpalm: 9, tree: 10 };
+function layerRank(t) { const i = LAYERS.indexOf(t.layer); return i >= 0 ? i : (STYLE_LAYER[styleBase(t.style)] ?? 6); }
+function byLayer(list) {
+  const rk = new Map(); const tr = id => { if (!rk.has(id)) rk.set(id, layerRank(typeOf(id))); return rk.get(id); };
+  const r = p => { const i = p.z ? LAYERS.indexOf(p.z) : -1; return i >= 0 ? i : tr(p.t); }; // a single plant can be given its own layer
+  return list.map((p, i) => [p, i, r(p)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(x => x[0]);
+}
+function plantsMarkup(list, sel) {
+  let s = '';
+  for (const p of byLayer(list)) {
+    const r = plantR(p);
+    s += `<use href="#sym-${esc(p.t)}" data-p="${p.id}" transform="translate(${f2(p.x)} ${f2(p.y)}) rotate(${p.r || 0}) scale(${f3(r)})"/>`;
+  }
+  if (sel) for (const p of list) if (sel.has(p.id)) s += `<circle cx="${f2(p.x)}" cy="${f2(p.y)}" r="${f2(plantR(p) * 1.12)}" fill="none" stroke="#1f6fd1" stroke-width="2" vector-effect="non-scaling-stroke" stroke-dasharray="4 3" pointer-events="none"/>`;
+  return s;
+}
+/* Lines, boxes and garden beds drawn by hand. Points are in plan units (same as plants). */
+function shapesMarkup(list, lw, ui) {
+  let s = '';
+  for (const sh of list || []) {
+    const pts = sh.pts.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ');
+    const on = ui && S.selS.has(sh.id);
+    const col = on ? '#1f6fd1' : sh.kind === 'bed' ? '#5d7a4b' : '#2b2b2b';
+    if (sh.kind === 'bed') s += `<polygon points="${pts}" fill="#e3ecd3" fill-opacity=".75" stroke="${col}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+    else if (sh.kind === 'rect') s += `<polygon points="${pts}" fill="none" stroke="${col}" stroke-width="${lw}"/>`;
+    else s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (ui) s += `<${sh.kind === 'line' ? 'polyline' : 'polygon'} data-s="${sh.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="12" vector-effect="non-scaling-stroke" style="cursor:${sh.locked ? 'default' : 'move'}"/>`;
+  }
+  return s;
+}
+function niceBar(scale) { for (const m of [1, 2, 5, 10, 20, 50]) { if (m * 5 * 1000 / scale >= 30) return m; } return 50; }
+function sheetMarkup(sd, opt) {
+  const sh = sd.sh, j = S.job, L = sd.L, k = sd.k, wr = sd.wr;
+  const u = j.underlay;
+  let s = `<g font-family="${FONT}" fill="#1a1a1a"><rect width="420" height="297" fill="#ffffff"/>`;
+  s += `<clipPath id="vpc-${sh.id}"><rect x="${L.vp.x}" y="${L.vp.y}" width="${L.vp.w}" height="${L.vp.h}"/></clipPath>`;
+  s += `<g clip-path="url(#vpc-${sh.id})"><g transform="translate(${f3(L.vp.x + L.vp.w / 2)} ${f3(L.vp.y + L.vp.h / 2)}) scale(${k}) rotate(${sh.rot || 0}) translate(${f2(-sh.cx)} ${f2(-sh.cy)})">`;
+  if (u) {
+    const filt = u.grey && !opt.vector ? ' filter="url(#grey)"' : '';
+    s += opt.ulHref ? `<image href="${opt.ulHref}" width="${u.w}" height="${u.h}"${filt}/>` : `<use href="#ulImg"${filt}/>`;
+    s += `<rect width="${u.w}" height="${u.h}" fill="#ffffff" opacity="${u.fade ?? .5}"/>`;
+  }
+  const reach = Math.hypot(wr.w, wr.h) / 2 + 400 / k;
+  s += shapesMarkup(j.shapes, 0.35 / k, false);
+  s += plantsMarkup(j.plants.filter(p => Math.hypot(p.x - sh.cx, p.y - sh.cy) < reach));
+  s += `</g></g>`;
+  let handles = '';
+  if (opt.ui) {
+    const v = L.vp, hs = 3.2;
+    s += `<rect x="${L.def.x}" y="${L.def.y}" width="${L.def.w}" height="${L.def.h}" fill="none" stroke="#c9d0c8" stroke-width=".25" stroke-dasharray="1 1.5" pointer-events="none"/>`;
+    s += `<rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="none" stroke="#8b4334" stroke-width=".45" stroke-dasharray="2.5 1.5" pointer-events="none"/>`;
+    const H = { nw: [v.x, v.y], n: [v.x + v.w / 2, v.y], ne: [v.x + v.w, v.y], e: [v.x + v.w, v.y + v.h / 2], se: [v.x + v.w, v.y + v.h], s: [v.x + v.w / 2, v.y + v.h], sw: [v.x, v.y + v.h], w: [v.x, v.y + v.h / 2] };
+    const cur = { nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw', n: 'ns', s: 'ns', e: 'ew', w: 'ew' };
+    for (const k in H) handles += `<rect data-h="${k}" x="${f2(H[k][0] - hs / 2)}" y="${f2(H[k][1] - hs / 2)}" width="${hs}" height="${hs}" fill="#ffffff" stroke="#8b4334" stroke-width=".5" style="cursor:${cur[k]}-resize"/>`;
+  }
+  let crossings = [];
+  if (hasTags(sh)) {
+    const lt = layoutTags(sd); crossings = lt.crossings;
+    for (const t of lt.tags) {
+      const on = opt.ui && S.selTag === t.t;
+      const a = t.tip, d = t.dir, al = 1.9, aw = .65;
+      const b = { x: a.x - d.x * al, y: a.y - d.y * al };
+      s += `<g data-tag="${esc(t.t)}" style="cursor:move">`;
+      s += `<path d="M${f2(t.start.x)},${f2(t.start.y)}L${f2(t.elbow.x)},${f2(t.elbow.y)}L${f2(b.x)},${f2(b.y)}" fill="none" stroke="${on ? '#1f6fd1' : '#1a1a1a'}" stroke-width=".25"/>`;
+      s += `<path d="M${f2(a.x)},${f2(a.y)}L${f2(b.x - d.y * aw)},${f2(b.y + d.x * aw)}L${f2(b.x + d.y * aw)},${f2(b.y - d.x * aw)}Z" fill="${on ? '#1f6fd1' : '#1a1a1a'}"/>`;
+      s += `<circle cx="${f2(t.x)}" cy="${f2(t.y)}" r="${TAG_R}" fill="#ffffff" stroke="${on ? '#1f6fd1' : '#1a1a1a'}" stroke-width="${on ? .5 : .3}"/>`;
+      s += `<text x="${f2(t.x)}" y="${f2(t.y + 1.3)}" font-size="3.6" text-anchor="middle">${t.count}</text>`;
+      const tx = t.flip ? t.x - TAG_R - 2.2 : t.x + TAG_R + 2.2, ta = t.flip ? ' text-anchor="end"' : '', halo = ' stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"';
+      const hTxt = (y, fs, fill, txt) => opt.vector
+        ? `<text x="${f2(tx)}" y="${f2(y)}" font-size="${fs}"${ta} fill="#ffffff" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round">${txt}</text><text x="${f2(tx)}" y="${f2(y)}" font-size="${fs}"${ta} fill="${fill}">${txt}</text>`
+        : `<text x="${f2(tx)}" y="${f2(y)}" font-size="${fs}" fill="${fill}"${ta}${halo}>${txt}</text>`;
+      s += hTxt(t.y - .4, 3.4, '#1a1a1a', esc(t.type.common));
+      if (t.type.botanical) s += hTxt(t.y + 3.4, 3.1, '#333333', esc(t.type.botanical));
+      if (opt.ui) { const bx = tagBox(t); s += `<rect x="${f2(bx.x0)}" y="${f2(bx.y0)}" width="${f2(bx.x1 - bx.x0)}" height="${f2(bx.y1 - bx.y0)}" fill="transparent"/>`; }
+      s += `</g>`;
+    }
+    if (opt.ui) for (const c of crossings) s += `<circle cx="${f2(c.x)}" cy="${f2(c.y)}" r="2.2" fill="none" stroke="#d9480f" stroke-width=".6" pointer-events="none"/>`;
+  }
+  if (hasSched(sh)) {
+    const g = new Map(); for (const p of sd.inside) g.set(p.t, (g.get(p.t) || 0) + 1);
+    const rows = [...g].map(([t, n]) => ({ t: typeOf(t), n })).sort((a, b) => a.t.common.localeCompare(b.t.common));
+    const P = L.photo, inCol = sh.photo && P.x + P.w > 254 && P.y < 264; let y = 16, yEnd = 264;
+    if (inCol) { if (P.y - 19 > 264 - (P.y + P.h + 10)) yEnd = P.y - 3; else y = Math.max(16, P.y + P.h + 10); }
+    s += `<text x="252" y="${y}" font-size="3.6" font-weight="bold">PLANT SCHEDULE</text>`;
+    y += 3; s += `<path d="M252,${y}H410" stroke="#1a1a1a" stroke-width=".3"/>`;
+    const rh = Math.min(5.6, (yEnd - y) / Math.max(1, rows.length));
+    for (const r of rows) { y += rh; const fs = Math.min(3.1, rh * .62); s += `<text x="259" y="${f2(y - 1.3)}" font-size="${f2(fs)}" text-anchor="end">${r.n}</text><text x="263" y="${f2(y - 1.3)}" font-size="${f2(fs)}">${esc(r.t.common)}</text><text x="322" y="${f2(y - 1.3)}" font-size="${f2(fs)}" font-style="italic" fill="#333333">${esc(r.t.botanical)}</text><path d="M252,${f2(y)}H410" stroke="#bbbbbb" stroke-width=".15"/>`; }
+  }
+  if (sh.photo && !L.full) {
+    if (!opt.photoHref && !S.photoURLs[sh.photo]) loadPhoto(sh.photo);
+    const href = opt.photoHref || S.photoURLs[sh.photo] || (window.psFetchBlob ? 'data:,' : '/_blob/' + sh.photo);
+    if (opt.ui && href !== 'data:,') ensurePhotoAR(sh, href);
+    const P = L.photo;
+    s += `<image href="${esc(href)}" x="${f2(P.x)}" y="${f2(P.y)}" width="${f2(P.w)}" height="${f2(P.h)}" preserveAspectRatio="xMaxYMin meet"${opt.ui ? ' data-photo="1" style="cursor:move"' : ''}/>`;
+    if (opt.ui) {
+      const on = S.selPhoto === sh.id, hs = 3.2;
+      s += `<rect x="${f2(P.x)}" y="${f2(P.y)}" width="${f2(P.w)}" height="${f2(P.h)}" fill="none" stroke="${on ? '#1f6fd1' : '#8b4334'}" stroke-width="${on ? .5 : .3}" stroke-dasharray="${on ? 'none' : '1.5 1'}" pointer-events="none"/>`;
+      for (const [c, x, y] of [['nw', P.x, P.y], ['ne', P.x + P.w, P.y], ['sw', P.x, P.y + P.h], ['se', P.x + P.w, P.y + P.h]]) handles += `<rect data-ph="${c}" x="${f2(x - hs / 2)}" y="${f2(y - hs / 2)}" width="${hs}" height="${hs}" fill="#ffffff" stroke="${on ? '#1f6fd1' : '#8b4334'}" stroke-width=".5" style="cursor:${c === 'nw' || c === 'se' ? 'nwse' : 'nesw'}-resize"/>`;
+    }
+  }
+  // slim title strip along the bottom: logo, project, details, sheet number
+  const RUST = '#8b4334', GREY = '#6b6b6b', fit = (t, fs, w, k = .56) => Math.min(fs, w / Math.max(1, String(t).length * k));
+  s += `<path d="M10,270.6H410" stroke="${RUST}" stroke-width=".6"/>`;
+  s += `<image href="${opt.logoHref || LOGO}" x="10" y="272.4" width="44" height="15.3" preserveAspectRatio="xMinYMid meet"/>`;
+  s += `<path d="M59,272.4V287.7M243,272.4V287.7" stroke="#cfcfcf" stroke-width=".25"/>`;
+  const pfs = fit(j.name || 'Untitled', 5.6, 178);
+  s += `<text x="63" y="275.2" font-size="1.8" fill="${RUST}" letter-spacing=".45" font-weight="bold">PROJECT</text>`;
+  s += `<text x="63" y="${f2(276.2 + pfs * .82)}" font-size="${f2(pfs)}" font-weight="bold">${esc(j.name || 'Untitled')}</text>`;
+  const sub = (sh.title || '') + (j.client ? '   ·   Client: ' + j.client : '');
+  s += `<text x="63" y="286.6" font-size="${f2(fit(sub, 3, 178, .5))}" fill="#333333" style="white-space:pre">${esc(sub)}</text>`;
+  const det = [['DATE', fmtDate(j.date)], ['SCALE', '1:' + sh.scale + ' @ ' + paperName()], ['DRAWN', j.drawn || '–'], ['CHECKED', j.checked || '–'], ['STATUS', j.status || 'A']];
+  det.forEach(([a, b], i) => { const x = 247 + (i % 3) * 29, y = 275.2 + Math.floor(i / 3) * 7.2; s += `<text x="${x}" y="${y}" font-size="1.7" fill="${GREY}" letter-spacing=".3">${a}</text><text x="${x}" y="${f2(y + 3)}" font-size="2.6">${esc(b)}</text>`; });
+  const pf = paperF(), bm = [0.1, 0.2, 0.25, 0.5, 1, 2, 5, 10, 20, 50].find(v => v * 1000 / sh.scale / pf >= 3.5) || 50, seg = bm * 1000 / sh.scale / pf;
+  let sb = `<g transform="translate(305 282.4)">`;
+  for (let i = 0; i < 4; i++) sb += `<rect x="${f2(i * seg)}" y="0" width="${f2(seg)}" height="1.3" fill="${i % 2 ? '#ffffff' : '#1a1a1a'}" stroke="#1a1a1a" stroke-width=".18"/>`;
+  sb += `<text x="0" y="4.2" font-size="1.9">0</text><text x="${f2(4 * seg)}" y="4.2" font-size="1.9" text-anchor="middle">${+(bm * 4).toFixed(1)} m</text></g>`;
+  s += sb;
+  const idx = j.sheets.indexOf(sh) + 1, tot = j.sheets.length;
+  s += `<rect x="372" y="272.4" width="38" height="15.3" fill="${RUST}"/>`;
+  s += `<text x="376" y="276.4" font-size="1.9" fill="#ffffff" letter-spacing=".5" font-weight="bold">SHEET</text>`;
+  s += `<text x="406" y="285.9" font-size="9.5" fill="#ffffff" text-anchor="end" font-weight="bold">${idx}<tspan font-size="3" font-weight="normal"> of ${tot}</tspan></text>`;
+  s += `<text x="10" y="292.2" font-size="2.2" fill="${GREY}" style="white-space:pre"><tspan font-weight="bold" fill="${RUST}">The Plant Shack</tspan>   2 Krause Street, Deception Bay QLD 4508   ·   T: 3888 3737   ·   central@theplantshack.com.au   ·   www.theplantshack.com.au</text>`;
+  s += handles + `</g>`;
+  return { markup: s, crossings };
+}
+
+/* ---------- rendering ---------- */
+const cv = $('#cv'), world = $('#world');
+let symVersion = '';
+function cam() { return S.view === 'plan' ? S.camPlan : S.camSheet; }
+function curSheet() { return S.job?.sheets.find(s => s.id === S.view); }
+function ensureDefs() {
+  const types = jobTypes();
+  const key = types.map(t => t.id + t.style + t.color + (t.accent || '') + t.spread + '/' + (t.opacity ?? 1)).join('|');
+  if (key !== symVersion) { $('#symDefs').innerHTML = `<filter id="grey"><feColorMatrix type="saturate" values="0"/></filter>` + symDefs(types); symVersion = key; }
+}
+let rq = 0;
+function render() { if (!rq) rq = requestAnimationFrame(() => { rq = 0; draw(); }); }
+function draw() {
+  const j = S.job; const c = cam();
+  world.setAttribute('transform', `matrix(${c.z} 0 0 ${c.z} ${c.x} ${c.y})`);
+  cv.className.baseVal = 't-' + S.tool + (S.drag?.type === 'pan' ? ' panning' : '');
+  $('#emptyState').hidden = !(j && !j.underlay && !j.grid && S.view === 'plan' && !j.plants.length && !(j.shapes || []).length);
+  if (!j) { world.innerHTML = ''; return; }
+  ensureDefs();
+  if (S.view === 'plan') drawPlan(); else drawSheet();
+  drawStatus(); drawSelBar(); drawToolbar();
+}
+function drawPlan() {
+  const j = S.job, z = S.camPlan.z, u = j.underlay; let s = '';
+  if (u) { s += `<rect width="${u.w}" height="${u.h}" fill="#ffffff"/><use href="#ulImg"${u.grey ? ' filter="url(#grey)"' : ''}/><rect width="${u.w}" height="${u.h}" fill="#ffffff" opacity="${u.fade ?? .5}" pointer-events="none"/>`; }
+  if (!u && j.grid) {
+    const m = 1000 / mmpp(), W = j.grid.w * m, H = j.grid.h * m; let g = '', g5 = '';
+    for (let i = 0; i <= j.grid.w; i++) (i % 5 ? (g += `M${f2(i * m)},0V${f2(H)}`) : (g5 += `M${f2(i * m)},0V${f2(H)}`));
+    for (let i = 0; i <= j.grid.h; i++) (i % 5 ? (g += `M0,${f2(i * m)}H${f2(W)}`) : (g5 += `M0,${f2(i * m)}H${f2(W)}`));
+    s += `<rect width="${f2(W)}" height="${f2(H)}" fill="#ffffff"/><path d="${g}" stroke="#e3e7e1" stroke-width="1" vector-effect="non-scaling-stroke" pointer-events="none"/><path d="${g5}" stroke="#c4ccc3" stroke-width="1" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+    const z = S.camPlan.z; let lb = '';
+    for (let i = 0; i <= j.grid.w; i += 5) lb += `<text x="${f2(i * m + 3 / z)}" y="${f2(-4 / z)}" font-size="${f2(10 / z)}" fill="#7b8a80" font-family="${FONT}">${i} m</text>`;
+    for (let i = 5; i <= j.grid.h; i += 5) lb += `<text x="${f2(3 / z)}" y="${f2(i * m - 3 / z)}" font-size="${f2(10 / z)}" fill="#7b8a80" font-family="${FONT}">${i} m</text>`;
+    s += `<g pointer-events="none">${lb}</g>`;
+  }
+  s += shapesMarkup(j.shapes, 1.4 / S.camPlan.z, true);
+  if (S.draft) {
+    const pts = [...S.draft.pts, S.draftCur || S.draft.pts[S.draft.pts.length - 1]];
+    s += `<polyline points="${pts.map(p => f2(p[0]) + ',' + f2(p[1])).join(' ')}" fill="${S.draft.kind === 'bed' ? 'rgba(93,122,75,.15)' : 'none'}" stroke="#1f6fd1" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
+    const a = pts[pts.length - 2], b = pts[pts.length - 1];
+    if (a && b) s += lineLabel({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, fmtM({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }));
+    if (S.draft.kind === 'bed' && S.draft.pts.length > 2) { const f = S.draft.pts[0]; s += `<circle cx="${f[0]}" cy="${f[1]}" r="${7 / S.camPlan.z}" fill="none" stroke="#1f6fd1" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>`; }
+  }
+  const dr = S.drag || S.rectPend;
+  if (dr?.type === 'rect') { const x = Math.min(dr.a.x, dr.b.x), y = Math.min(dr.a.y, dr.b.y), w = Math.abs(dr.b.x - dr.a.x), h = Math.abs(dr.b.y - dr.a.y); s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#1f6fd1" stroke-width="2" vector-effect="non-scaling-stroke"/>` + lineLabel({ x, y: y + h }, { x: x + w, y: y + h }, `${(w * mmpp() / 1000).toFixed(2)} × ${(h * mmpp() / 1000).toFixed(2)} m`); }
+  s += plantsMarkup(j.plants, S.sel);
+  const d = S.drag;
+  if (d?.type === 'marquee') { const x = Math.min(d.a.x, d.b.x), y = Math.min(d.a.y, d.b.y); s += `<rect x="${x}" y="${y}" width="${Math.abs(d.b.x - d.a.x)}" height="${Math.abs(d.b.y - d.a.y)}" fill="rgba(31,111,209,.08)" stroke="#1f6fd1" stroke-width="1" vector-effect="non-scaling-stroke"/>`; }
+  if (d?.type === 'row') { for (const pt of rowPoints(d.a, d.b)) s += `<use href="#sym-${esc(S.curType)}" opacity=".6" transform="translate(${f2(pt.x)} ${f2(pt.y)}) scale(${f3(typeOf(S.curType).spread * 500 / mmpp())})"/>`; s += lineLabel(d.a, d.b, `${rowPoints(d.a, d.b).length} plants · ${fmtM(d.a, d.b)}`); }
+  if (S.measure) s += lineLabel(S.measure.a, S.measure.b, fmtM(S.measure.a, S.measure.b));
+  if (S.calib?.a) { const b = S.calib.b || S.cursor || S.calib.a; s += lineLabel(S.calib.a, b, S.calib.b ? 'Known distance' : 'Click the second point', '#d9480f'); }
+  if (S.tool === 'place' && S.curType && S.cursor && !S.drag) s += `<use href="#sym-${esc(S.curType)}" opacity=".5" pointer-events="none" transform="translate(${f2(S.cursor.x)} ${f2(S.cursor.y)}) scale(${f3(typeOf(S.curType).spread * 500 / mmpp())})"/>`;
+  world.innerHTML = s;
+}
+function lineLabel(a, b, txt, col = '#1f6fd1') {
+  const z = S.camPlan.z, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  return `<g pointer-events="none"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${a.x}" cy="${a.y}" r="${4 / z}" fill="${col}"/><circle cx="${b.x}" cy="${b.y}" r="${4 / z}" fill="${col}"/><g transform="translate(${mx} ${my}) scale(${1 / z})"><rect x="8" y="-22" width="${txt.length * 7 + 12}" height="20" rx="4" fill="${col}"/><text x="14" y="-8" font-size="12.5" fill="#fff" font-family="${FONT}" font-weight="bold">${esc(txt)}</text></g></g>`;
+}
+function fmtM(a, b) { return (Math.hypot(b.x - a.x, b.y - a.y) * mmpp() / 1000).toFixed(2) + ' m'; }
+function rowPoints(a, b) {
+  const sp = (S.rowSpacing || typeOf(S.curType).spread || .5) * 1000 / mmpp();
+  const len = Math.hypot(b.x - a.x, b.y - a.y); const n = Math.max(1, Math.floor(len / sp + 1e-6) + 1);
+  const pts = []; for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : i * sp / len; pts.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }); }
+  return pts;
+}
+let lastSheetInfo = null;
+function drawSheet() {
+  const sh = curSheet(); if (!sh) { S.view = 'plan'; return drawPlan(); }
+  const sd = sheetData()[sh.id];
+  const { markup, crossings } = sheetMarkup(sd, { ui: true });
+  lastSheetInfo = { id: sh.id, crossings: crossings.length };
+  world.innerHTML = `<rect x="2" y="3" width="420" height="297" fill="rgba(0,0,0,.18)"/>` + markup;
+}
+function drawStatus() {
+  const j = S.job; const parts = [];
+  if (S.view === 'plan') {
+    if (S.cursor) parts.push(`<b>${(S.cursor.x * mmpp() / 1000).toFixed(2)}, ${(S.cursor.y * mmpp() / 1000).toFixed(2)} m</b>`);
+    parts.push(j.mmPerPx ? `Scale set` : `<span style="color:var(--warn)">Scale not set: open Job</span>`);
+    const hints = { select: 'Drag to box-select · Alt-drag copies · Del removes', place: S.curType ? 'Click to plant · Esc to stop' : 'Pick a plant in the list', row: 'Drag a line to plant a row', measure: 'Drag to measure · then type the real length to set the scale', pan: 'Drag to pan', line: S.draft ? 'Click the next point · Tab to type a length · Click the last point again, or Finish, to end · Shift keeps it straight' : 'Click to start a line', rect: S.rectPend ? 'Click the opposite corner · Esc to cancel' : 'Drag a box, or click two opposite corners', bed: S.draft ? 'Click around the bed · Tab to type a length · Click the first point to close' : 'Click to start a garden bed', calib: '' };
+    parts.push(hints[S.tool] || '');
+  } else {
+    parts.push('Drag the square handles to resize the window · Drag inside it to slide the plan · Drag a tag to move it');
+    if (lastSheetInfo?.crossings) parts.push(`<span style="color:var(--warn)">${lastSheetInfo.crossings} leader crossing${lastSheetInfo.crossings > 1 ? 's' : ''}</span>`);
+  }
+  $('#statusBar').innerHTML = parts.join(' · ');
+}
+function drawToolbar() {
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === S.tool));
+  $('#toolGroup').style.display = S.view === 'plan' ? '' : 'none';
+  const so = $('#sheetOpts'); const csh = curSheet(); so.hidden = !csh;
+  if (csh) { const ts = $('#tbScale'); if (!ts.options.length) ts.innerHTML = SCALES.map(v => `<option value="${v}">1:${v}</option>`).join(''); ts.value = csh.scale; $('#tbRot').value = csh.rot || 0; }
+  $('#rowOpts').hidden = !(S.tool === 'row' && S.view === 'plan');
+  $('#draftOpts').hidden = !(S.draft && S.view === 'plan');
+  const cp = $('#curPlant');
+  if (S.curType && S.view === 'plan' && (S.tool === 'place' || S.tool === 'row')) { const t = typeOf(S.curType); cp.hidden = false; cp.innerHTML = thumbSVG(t, '') + `<span>${esc(t.common)}</span>`; } else cp.hidden = true;
+  $('#undoBtn').disabled = !S.undo.length; $('#redoBtn').disabled = !S.redo.length;
+  const vs = $('#viewSelect'); const opts = `<option value="plan">Plan (drawing)</option>` + S.job.sheets.map(sh => `<option value="${sh.id}">${sheetNo(sh)} · ${esc(sh.title)}</option>`).join('');
+  if (vs.dataset.k !== opts) { vs.innerHTML = opts; vs.dataset.k = opts; }
+  vs.value = S.view;
+}
+function drawSelBar() {
+  const bar = $('#selBar');
+  if (S.view !== 'plan' && S.selTag) {
+    const sh = curSheet(); const t = typeOf(S.selTag); const k = 'tag' + sh.id + S.selTag + JSON.stringify(sh.tagPos?.[S.selTag] || null);
+    bar.hidden = false; if (bar.dataset.k === k) return; bar.dataset.k = k;
+    bar.innerHTML = `<b style="padding:0 4px">${esc(t.common)}</b><button class="btn small" id="tagSkip">Label on a later sheet</button>${sh.tagPos?.[S.selTag] ? `<button class="btn small" id="tagReset">Put back automatically</button>` : ''}<span class="note" style="padding:0 4px">or click one of its plants to point the arrow there</span>`;
+    return;
+  }
+  if (S.view !== 'plan' || (!S.sel.size && !S.selS.size)) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const selSh = (S.job.shapes || []).filter(x => S.selS.has(x.id)), nLocked = selSh.filter(x => x.locked).length;
+  if (!S.sel.size) {
+    const k = 'shapes' + [...S.selS].join(',') + '|' + nLocked; if (bar.dataset.k === k) return; bar.dataset.k = k;
+    const what = selSh.length === 1 ? ({ bed: 'Garden bed', rect: 'Box', line: 'Line' }[selSh[0].kind] || 'Line') : selSh.length + ' lines and beds';
+    bar.innerHTML = `<b style="padding:0 4px">${nLocked ? '🔒 ' : ''}${what}${nLocked && selSh.length === 1 ? ' (locked)' : ''}</b>${nLocked ? `<button class="btn small" id="unlockBtn">Unlock</button>` : ''}${nLocked < selSh.length ? `<button class="btn small" id="lockBtn">Lock</button><button class="btn small" id="dupBtn">Duplicate</button><button class="btn small danger" id="delBtn">Delete</button>` : `<span class="note" style="padding:0 4px">Locked lines can’t be moved or picked up by a drag-box</span>`}`;
+    return;
+  }
+  const selP = S.job.plants.filter(p => S.sel.has(p.id)); const zs = new Set(selP.map(p => p.z || ''));
+  const k = [...S.sel].join(',') + '|' + [...S.selS].join(',') + S.lib.length + '|' + [...zs].join(',');
+  if (bar.dataset.k === k) return; bar.dataset.k = k;
+  const zNow = zs.size === 1 ? [...zs][0] : null, own = selP.length && new Set(selP.map(p => p.t)).size === 1 ? (typeOf(selP[0].t).layer || 'by symbol') : 'each plant’s own';
+  const layerSel = `<label class="note" for="layerSel" style="padding-left:4px">Layer</label><select id="layerSel"><option value=""${zNow === '' ? ' selected' : ''}>Normal (${esc(own)})</option>${LAYERS.slice().reverse().map(l => `<option${zNow === l ? ' selected' : ''}>${esc(l)}</option>`).join('')}${zNow === null ? '<option value="__mixed" selected disabled>Mixed</option>' : ''}</select>`;
+  const opts = S.lib.slice().sort((a, b) => a.common.localeCompare(b.common)).map(t => `<option value="${esc(t.id)}">${esc(t.common)}</option>`).join('');
+  bar.innerHTML = `<b style="padding:0 4px">${S.sel.size} plant${S.sel.size > 1 ? 's' : ''}${S.selS.size ? ` + ${S.selS.size} line${S.selS.size > 1 ? 's' : ''}/bed${S.selS.size > 1 ? 's' : ''}` : ''}</b>${S.selS.size ? `<button class="btn small" id="lockBtn" title="Lock the selected lines and beds">Lock lines</button>` : ''}<select id="swapSel"><option value="">Swap to…</option>${opts}</select>${layerSel}<button class="btn small" id="spinBtn">Shuffle rotation</button><button class="btn small" id="dupBtn">Duplicate</button><button class="btn small danger" id="delBtn">Delete</button>`;
+}
+
+/* ---------- camera ---------- */
+function fit() {
+  const r = cv.getBoundingClientRect(); const c = cam();
+  let b;
+  if (S.view === 'plan') {
+    const u = S.job?.underlay;
+    const ss = siteSize(S.job);
+    if (ss) b = { x: 0, y: 0, w: ss.w, h: ss.h };
+    else if (S.job?.plants.length) { const xs = S.job.plants.map(p => p.x), ys = S.job.plants.map(p => p.y); b = { x: Math.min(...xs) - 200, y: Math.min(...ys) - 200, w: Math.max(...xs) - Math.min(...xs) + 400, h: Math.max(...ys) - Math.min(...ys) + 400 }; }
+    else b = { x: 0, y: 0, w: 1400, h: 1000 };
+  } else b = { x: -4, y: -4, w: 428, h: 305 };
+  const topPad = 58, botPad = 40;
+  const z = Math.min(r.width / b.w, (r.height - topPad - botPad) / b.h) * 0.96;
+  c.z = z; c.x = (r.width - b.w * z) / 2 - b.x * z; c.y = topPad + (r.height - topPad - botPad - b.h * z) / 2 - b.y * z;
+  render();
+}
+function zoomAt(sx, sy, f) { const c = cam(); const nz = clamp(c.z * f, 0.005, 200); const k = nz / c.z; c.x = sx - (sx - c.x) * k; c.y = sy - (sy - c.y) * k; c.z = nz; render(); }
+function toWorld(e) { const r = cv.getBoundingClientRect(); const c = cam(); return { x: (e.clientX - r.left - c.x) / c.z, y: (e.clientY - r.top - c.y) / c.z }; }
+
+/* ---------- undo ---------- */
+function snap() { return JSON.stringify({ plants: S.job.plants, sheets: S.job.sheets, types: S.job.types, mmPerPx: S.job.mmPerPx, shapes: S.job.shapes || [], grid: S.job.grid || null }); }
+function pushUndo() { S.undo.push(snap()); if (S.undo.length > 150) S.undo.shift(); S.redo = []; }
+function restore(str) { const o = JSON.parse(str); S.job.plants = o.plants; S.job.sheets = o.sheets; S.job.types = o.types; if (o.mmPerPx) S.job.mmPerPx = o.mmPerPx; S.job.shapes = o.shapes || []; S.job.grid = o.grid; S.selS.clear(); S.sel.clear(); markDirty(); render(); renderPane(); }
+function undo() { if (!S.undo.length) return; S.redo.push(snap()); restore(S.undo.pop()); }
+function redo() { if (!S.redo.length) return; S.undo.push(snap()); restore(S.redo.pop()); }
+
+/* ---------- edits ---------- */
+function addPlant(t, x, y) { const ty = typeOf(t); S.job.types[t] = { ...ty }; const p = { id: uid('i'), t, x, y, r: Math.floor(Math.random() * 360) }; S.job.plants.push(p); return p; }
+function addRect(a, b) {
+  const x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+  if ((x1 - x0) * cam().z <= 4 || (y1 - y0) * cam().z <= 4) return false;
+  pushUndo(); (S.job.shapes ||= []).push({ id: uid('sh'), kind: 'rect', pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]] }); markDirty(); return true;
+}
+function deleteSel() {
+  const lockedSel = (S.job.shapes || []).filter(x => S.selS.has(x.id) && x.locked);
+  if (!S.sel.size && S.selS.size === lockedSel.length) { if (lockedSel.length) toast('That line is locked. Unlock it first to delete it.'); return; }
+  pushUndo(); S.job.plants = S.job.plants.filter(p => !S.sel.has(p.id)); S.job.shapes = (S.job.shapes || []).filter(x => !S.selS.has(x.id) || x.locked);
+  S.sel.clear(); S.selS.clear(); markDirty(); render();
+}
+function duplicateSel() {
+  if (!S.sel.size && !S.selS.size) return; pushUndo(); const add = [];
+  const addS = (S.job.shapes || []).filter(x => S.selS.has(x.id) && !x.locked).map(x => ({ ...x, id: uid('s'), pts: x.pts.map(q => [q[0] + 300 / mmpp(), q[1] + 300 / mmpp()]) })); S.job.shapes.push(...addS); S.selS = new Set(addS.map(x => x.id));
+  for (const p of S.job.plants) if (S.sel.has(p.id)) { const off = plantR(p) * 1.4; add.push({ ...p, id: uid('i'), x: p.x + off, y: p.y + off }); }
+  S.job.plants.push(...add); S.sel = new Set(add.map(p => p.id)); markDirty(); render();
+}
+
+/* ---------- pointer ---------- */
+const pointers = new Map();
+cv.addEventListener('pointerdown', e => {
+  if (!S.job) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { } pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const c = cam(); S.drag = { type: 'pinch', d0: Math.hypot(a.x - b.x, a.y - b.y), m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, cam0: { ...c } }; return; }
+  const w = toWorld(e);
+  if (e.button === 1 || S.space || (S.tool === 'pan' && S.view === 'plan')) { const c = cam(); S.drag = { type: 'pan', sx: e.clientX, sy: e.clientY, cx: c.x, cy: c.y }; render(); return; }
+  if (e.button !== 0) return;
+  if (S.view === 'plan') planDown(e, w); else sheetDown(e, w);
+});
+function planDown(e, w) {
+  if (S.len) closeLenBox();
+  const j = S.job;
+  if (S.tool === 'line' || S.tool === 'bed') {
+    const pt = snapPt(w, e.shiftKey);
+    if (!S.draft || S.draft.kind !== S.tool) S.draft = { kind: S.tool, pts: [] };
+    const f = S.draft.pts[0];
+    if (S.tool === 'bed' && S.draft.pts.length > 2 && Math.hypot(pt[0] - f[0], pt[1] - f[1]) * cam().z < 10) { finishDraft(); return; }
+    const last = S.draft.pts[S.draft.pts.length - 1];
+    if (last && S.draft.pts.length > 1 && Math.hypot(pt[0] - last[0], pt[1] - last[1]) * cam().z < 8) { finishDraft(); return; } // click the last point again to finish
+    if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) * cam().z > 2) S.draft.pts.push(pt);
+    render(); return;
+  }
+  if (S.tool === 'rect') { const pt = snapPt(w, false); if (S.rectPend) { const a = S.rectPend.a; S.rectPend = null; addRect(a, { x: pt[0], y: pt[1] }); render(); return; } S.drag = { type: 'rect', a: { x: pt[0], y: pt[1] }, b: { x: pt[0], y: pt[1] } }; return; }
+  if (S.tool === 'place') { if (!S.curType) { toast('Pick a plant from the list first'); return; } pushUndo(); addPlant(S.curType, w.x, w.y); markDirty(); render(); return; }
+  if (S.tool === 'row') { if (!S.curType) { toast('Pick a plant from the list first'); return; } S.drag = { type: 'row', a: w, b: w }; return; }
+  if (S.tool === 'measure') { S.measure = { a: w, b: w }; S.drag = { type: 'measure' }; render(); return; }
+  const se = e.target.closest?.('[data-s]');
+  if (se && !e.target.closest?.('[data-p]')) {
+    const id = se.dataset.s, shp = S.job.shapes.find(x => x.id === id);
+    if (e.shiftKey) { S.selS.has(id) ? S.selS.delete(id) : S.selS.add(id); render(); return; }
+    // a locked line can be picked (to unlock it) but never dragged
+    if (shp.locked) { S.sel.clear(); S.selS.clear(); S.drag = { type: 'marquee', a: w, b: w, lockedPick: id }; render(); return; } // a drag starts a box; a plain click picks it
+    if (!S.selS.has(id)) { S.selS = new Set([id]); S.sel.clear(); }
+    S.drag = { type: 'move', start: w, dup: e.altKey || e.ctrlKey || e.metaKey, moved: false }; render(); return;
+  }
+  const pe = e.target.closest?.('[data-p]');
+  if (pe) {
+    const id = pe.dataset.p;
+    if (e.shiftKey) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); render(); return; }
+    if (!S.sel.has(id)) { S.sel = new Set([id]); S.selS.clear(); }
+    S.drag = { type: 'move', start: w, dup: e.altKey || e.ctrlKey || e.metaKey, moved: false };
+    render(); return;
+  }
+  if (!e.shiftKey) { S.sel.clear(); S.selS.clear(); }
+  S.drag = { type: 'marquee', a: w, b: w };
+  render();
+}
+function sheetDown(e, w) {
+  const sh = curSheet(); if (!sh) return;
+  const phd = e.target.closest?.('[data-ph]'), pim = e.target.closest?.('[data-photo]');
+  if (phd || pim) { const P = layout(sh).photo; S.selPhoto = sh.id; S.selTag = null; S.drag = { type: 'photo', sh, c: phd ? phd.dataset.ph : null, start: w, b0: { ...P }, moved: false }; render(); return; }
+  S.selPhoto = null;
+  const hd = e.target.closest?.('[data-h]');
+  if (hd) { const L = layout(sh); S.drag = { type: 'crop', sh, h: hd.dataset.h, start: w, vp0: { ...L.vp }, def: L.def, c0: { x: sh.cx, y: sh.cy }, moved: false }; return; }
+  const tg = e.target.closest?.('[data-tag]');
+  if (tg) {
+    const t = tg.dataset.tag; S.selTag = t;
+    const sd = sheetData()[sh.id]; const lt = layoutTags(sd); const tag = lt.tags.find(x => x.t === t);
+    S.drag = { type: 'tag', sh, t, start: w, ox: tag.x, oy: tag.y, moved: false }; render(); return;
+  }
+  const pe = e.target.closest?.('[data-p]');
+  if (pe && S.selTag) {
+    const p = S.job.plants.find(q => q.id === pe.dataset.p);
+    if (p && p.t === S.selTag) { pushUndo(); sh.anchors = { ...(sh.anchors || {}), [p.t]: p.id }; markDirty(); render(); return; }
+  }
+  const L = layout(sh);
+  if (w.x >= L.vp.x && w.x <= L.vp.x + L.vp.w && w.y >= L.vp.y && w.y <= L.vp.y + L.vp.h) { S.drag = { type: 'vp', sh, start: w, cx0: sh.cx, cy0: sh.cy, moved: false }; S.selTag = null; render(); return; }
+  S.selTag = null; render();
+}
+cv.addEventListener('pointermove', e => {
+  if (!S.job) return;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const w = toWorld(e); const d = S.drag;
+  if (S.view === 'plan') { S.cursor = w; }
+  if (!d) {
+    if (S.view === 'plan' && S.draft) { S.draftCur = snapPt(w, e.shiftKey); if (S.len) lenSteer(); render(); }
+    else if (S.view === 'plan' && S.rectPend) { const pt = snapPt(w, false); S.rectPend.b = { x: pt[0], y: pt[1] }; render(); }
+    else if (S.view === 'plan' && S.tool === 'place') render(); else if (S.view === 'plan') drawStatus(); return;
+  }
+  const c = cam();
+  switch (d.type) {
+    case 'pinch': { if (pointers.size < 2) break; const [a, b] = [...pointers.values()]; const dd = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; const r = cv.getBoundingClientRect(); const k = dd / d.d0; c.z = clamp(d.cam0.z * k, .005, 200); const mx0 = d.m0.x - r.left, my0 = d.m0.y - r.top; c.x = (m.x - r.left) - (mx0 - d.cam0.x) * (c.z / d.cam0.z); c.y = (m.y - r.top) - (my0 - d.cam0.y) * (c.z / d.cam0.z); break; }
+    case 'pan': c.x = d.cx + e.clientX - d.sx; c.y = d.cy + e.clientY - d.sy; break;
+    case 'marquee': d.b = w; break;
+    case 'row': d.b = w; break;
+    case 'measure': S.measure.b = w; break;
+    case 'rect': { const pt = snapPt(w, false); d.b = { x: pt[0], y: pt[1] }; break; }
+    case 'smove': { const dx = w.x - d.start.x, dy = w.y - d.start.y; if (!d.moved) { if (Math.hypot(dx, dy) * c.z < 3) break; pushUndo(); d.moved = true; } d.shp.pts = d.orig.map(p => [p[0] + dx, p[1] + dy]); break; }
+    case 'move': {
+      const dx = w.x - d.start.x, dy = w.y - d.start.y;
+      if (!d.moved) {
+        if (Math.hypot(dx, dy) * c.z < 3) break;
+        pushUndo(); d.moved = true;
+        if (d.dup) {
+          const add = []; for (const p of S.job.plants) if (S.sel.has(p.id)) add.push({ ...p, id: uid('i') }); S.job.plants.push(...add); S.sel = new Set(add.map(p => p.id));
+          const addS = S.job.shapes.filter(x => S.selS.has(x.id) && !x.locked).map(x => ({ ...x, id: uid('s'), pts: x.pts.map(q => [...q]) })); S.job.shapes.push(...addS); S.selS = new Set(addS.map(x => x.id));
+        }
+        d.orig = new Map(S.job.plants.filter(p => S.sel.has(p.id)).map(p => [p.id, { x: p.x, y: p.y }]));
+        d.origS = new Map(S.job.shapes.filter(x => S.selS.has(x.id) && !x.locked).map(x => [x.id, x.pts.map(q => [...q])]));
+      }
+      for (const p of S.job.plants) { const o = d.orig.get(p.id); if (o) { p.x = o.x + dx; p.y = o.y + dy; } }
+      for (const x of S.job.shapes) { const o = d.origS.get(x.id); if (o) x.pts = o.map(q => [q[0] + dx, q[1] + dy]); }
+      break;
+    }
+    case 'frame': { const dx = w.x - d.start.x, dy = w.y - d.start.y; if (!d.moved) { pushUndo(); d.moved = true; } d.sh.cx = d.cx0 + dx; d.sh.cy = d.cy0 + dy; break; }
+    case 'vp': { const dx = w.x - d.start.x, dy = w.y - d.start.y; if (!d.moved) { if (Math.hypot(dx, dy) * c.z < 3) break; pushUndo(); d.moved = true; } const k = paperK(d.sh); const t = rotRad(d.sh), co = Math.cos(t), si = Math.sin(t), du = -dx / k, dv = -dy / k; d.sh.cx = d.cx0 + du * co + dv * si; d.sh.cy = d.cy0 - du * si + dv * co; break; }
+    case 'crop': {
+      const dx = w.x - d.start.x, dy = w.y - d.start.y; if (!d.moved) { pushUndo(); d.moved = true; }
+      const v = d.vp0, D = d.def, M = 20; let x0 = v.x, y0 = v.y, x1 = v.x + v.w, y1 = v.y + v.h;
+      if (d.h.includes('w')) x0 = clamp(v.x + dx, D.x, x1 - M);
+      if (d.h.includes('e')) x1 = clamp(v.x + v.w + dx, x0 + M, D.x + D.w);
+      if (d.h.includes('n')) y0 = clamp(v.y + dy, D.y, y1 - M);
+      if (d.h.includes('s')) y1 = clamp(v.y + v.h + dy, y0 + M, D.y + D.h);
+      d.sh.crop = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      // keep the plan still on the paper while the window edge moves
+      const k = paperK(d.sh), du = ((x0 + x1) / 2 - (v.x + v.w / 2)) / k, dv = ((y0 + y1) / 2 - (v.y + v.h / 2)) / k;
+      const t = rotRad(d.sh), co = Math.cos(t), si = Math.sin(t);
+      d.sh.cx = d.c0.x + du * co + dv * si; d.sh.cy = d.c0.y - du * si + dv * co; break;
+    }
+    case 'photo': {
+      const dx = w.x - d.start.x, dy = w.y - d.start.y; if (!d.moved) { if (Math.hypot(dx, dy) * c.z < 3) break; pushUndo(); d.moved = true; }
+      const b = d.b0, ar = b.w / b.h;
+      if (!d.c) { d.sh.photoBox = { x: b.x + dx, y: b.y + dy, w: b.w, h: b.h }; break; }
+      const right = d.c.includes('e'), bottom = d.c.includes('s');
+      let nw = Math.max(20, b.w + (right ? dx : -dx), (b.h + (bottom ? dy : -dy)) * ar);
+      nw = Math.min(nw, right ? PAGE.x1 - b.x : b.x + b.w - PAGE.x0, (bottom ? PAGE.y1 - b.y : b.y + b.h - PAGE.y0) * ar);
+      const nh = nw / ar;
+      d.sh.photoBox = { x: right ? b.x : b.x + b.w - nw, y: bottom ? b.y : b.y + b.h - nh, w: nw, h: nh }; break;
+    }
+    case 'tag': { const dx = w.x - d.start.x, dy = w.y - d.start.y; if (!d.moved) { if (Math.hypot(dx, dy) * c.z < 3) break; pushUndo(); d.moved = true; } d.sh.tagPos = { ...(d.sh.tagPos || {}), [d.t]: { x: d.ox + dx, y: d.oy + dy, v: 2 } }; break; }
+  }
+  render();
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  const d = S.drag; if (!d) return;
+  if (d.type === 'pinch') { if (pointers.size < 2) S.drag = null; return; }
+  S.drag = null;
+  if (d.type === 'rect' && !addRect(d.a, d.b)) S.rectPend = { type: 'rect', a: d.a, b: d.b }; // a click (no drag): wait for the opposite corner
+  if (d.type === 'smove' && d.moved) markDirty();
+  if (d.type === 'marquee') {
+    const x0 = Math.min(d.a.x, d.b.x), x1 = Math.max(d.a.x, d.b.x), y0 = Math.min(d.a.y, d.b.y), y1 = Math.max(d.a.y, d.b.y);
+    if ((x1 - x0 > 1 || y1 - y0 > 1) && (!d.lockedPick || Math.max(x1 - x0, y1 - y0) * cam().z > 4)) {
+      for (const p of S.job.plants) if (p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1) S.sel.add(p.id);
+      for (const x of S.job.shapes || []) if (!x.locked && x.pts.every(q => q[0] >= x0 && q[0] <= x1 && q[1] >= y0 && q[1] <= y1)) S.selS.add(x.id);
+    } else if (d.lockedPick) S.selS = new Set([d.lockedPick]);
+  }
+  if (d.type === 'row') { const pts = rowPoints(d.a, d.b); pushUndo(); pts.forEach(pt => addPlant(S.curType, pt.x, pt.y)); markDirty(); }
+  if (['move', 'frame', 'vp', 'tag', 'crop', 'photo'].includes(d.type) && d.moved) { markDirty(); if (d.type === 'crop' || d.type === 'photo') renderPane(); }
+  if (d.type === 'measure' && S.measure && Math.hypot(S.measure.b.x - S.measure.a.x, S.measure.b.y - S.measure.a.y) * cam().z > 8) showScaleDialog();
+  render();
+}
+cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', () => { if (S.view === 'plan' && !S.drag) { S.cursor = null; render(); } });
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); const r = cv.getBoundingClientRect(); const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  // Mouse wheel or two-finger swipe zooms. Ctrl + mouse wheel moves the plan left and right, Shift + mouse wheel up and down.
+  // Shift + two-finger swipe moves it freely. A trackpad pinch also arrives as Ctrl + scroll, but in small steps, so it still zooms.
+  const k = e.deltaMode === 1 ? 16 : 1, d1 = e.deltaY || e.deltaX;
+  const wheel = (e.deltaX === 0 || e.deltaY === 0) && (e.deltaMode === 1 || (Number.isInteger(d1) && Math.abs(d1) >= 40));
+  if (e.ctrlKey && wheel) { const c = cam(); c.x -= d1 * k; render(); return; }
+  if (e.shiftKey) { const c = cam(); if (wheel) c.y -= d1 * k; else { c.x -= e.deltaX * k; c.y -= e.deltaY * k; } render(); return; }
+  zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0016)));
+}, { passive: false });
+
+/* snap to existing corners, and with Shift lock to 0/45/90 degrees from the last point */
+function snapPt(w, ortho) {
+  let x = w.x, y = w.y; const z = cam().z;
+  const last = S.draft?.pts[S.draft.pts.length - 1];
+  if (ortho && last) { const dx = x - last[0], dy = y - last[1], a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4, r = Math.hypot(dx, dy); x = last[0] + Math.cos(a) * r; y = last[1] + Math.sin(a) * r; }
+  let best = null, bd = 9 / z;
+  const cand = [...(S.job.shapes || []).flatMap(s => s.pts), ...(S.draft?.pts.slice(0, 1) || [])];
+  for (const p of cand) { const dd = Math.hypot(p[0] - x, p[1] - y); if (dd < bd) { bd = dd; best = p; } }
+  return best ? [best[0], best[1]] : [x, y];
+}
+function finishDraft() {
+  if (S.len) closeLenBox();
+  const d = S.draft; S.draft = null; S.draftCur = null;
+  if (!d) return;
+  const need = d.kind === 'bed' ? 3 : 2;
+  if (d.pts.length >= need) { pushUndo(); (S.job.shapes ||= []).push({ id: uid('sh'), kind: d.kind, pts: d.pts }); markDirty(); }
+  render();
+}
+/* Tab while drawing: type the exact length of the next side. The mouse still sets the direction. */
+function lenLast() { const p = S.draft.pts[S.draft.pts.length - 1]; return { x: p[0], y: p[1] }; }
+function lenPx() {
+  const raw = $('#lenVal').value.trim().toLowerCase(); const n = parseFloat(raw.replace(/[^0-9.]/g, ''));
+  if (!(n > 0)) return null;
+  const mm = /mm/.test(raw) ? n : /m/.test(raw) ? n * 1000 : (n <= 100 ? n * 1000 : n);
+  return mm / mmpp();
+}
+function lenSteer() {
+  const a = lenLast(), c = S.draftCur ? { x: S.draftCur[0], y: S.draftCur[1] } : null;
+  if (c && Math.hypot(c.x - a.x, c.y - a.y) * cam().z > 3) S.len.ang = Math.atan2(c.y - a.y, c.x - a.x);
+  const px = lenPx(); if (px) S.len.tip = [a.x + Math.cos(S.len.ang) * px, a.y + Math.sin(S.len.ang) * px];
+  if (S.len.tip) S.draftCur = S.len.tip;
+}
+function openLenBox() {
+  const a = lenLast(), c = S.draftCur ? { x: S.draftCur[0], y: S.draftCur[1] } : a;
+  const far = Math.hypot(c.x - a.x, c.y - a.y);
+  S.len = { ang: far * cam().z > 3 ? Math.atan2(c.y - a.y, c.x - a.x) : 0, tip: null };
+  const box = $('#lenBox'), inp = $('#lenVal'); box.hidden = false;
+  const cm = cam(), sx = c.x * cm.z + cm.x, sy = c.y * cm.z + cm.y, st = $('#stage').getBoundingClientRect();
+  box.style.left = Math.max(8, Math.min(st.width - 190, sx + 16)) + 'px'; box.style.top = Math.max(56, Math.min(st.height - 50, sy + 16)) + 'px';
+  inp.value = far * cam().z > 3 ? (far * mmpp() / 1000).toFixed(2) : ''; inp.focus(); inp.select(); render();
+}
+function closeLenBox() { S.len = null; $('#lenBox').hidden = true; if (document.activeElement === $('#lenVal')) $('#lenVal').blur(); }
+$('#lenVal').oninput = () => { lenSteer(); render(); };
+$('#lenVal').onkeydown = e => {
+  if (e.key === 'Escape') { e.preventDefault(); closeLenBox(); render(); return; }
+  if (e.key === 'Enter' || e.key === 'Tab') {
+    e.preventDefault(); const px = lenPx();
+    if (!px) { toast('Type a length, like 4.5 (metres) or 4500 (mm)'); return; }
+    lenSteer(); S.draft.pts.push([...S.len.tip]);
+    if (e.key === 'Tab') { S.draftCur = null; openLenBox(); $('#lenVal').value = ''; } else { closeLenBox(); }
+    render();
+  }
+};
+cv.addEventListener('dblclick', e => { if (!S.draft) return; e.preventDefault(); if (S.draft.pts.length < (S.draft.kind === 'bed' ? 3 : 2)) { toast(S.draft.kind === 'bed' ? 'Click at least three points around the bed first' : 'Now click where the line should end'); return; } finishDraft(); });
+$('#draftDone').onclick = () => { if (S.draft && S.draft.pts.length < (S.draft.kind === 'bed' ? 3 : 2)) { toast(S.draft.kind === 'bed' ? 'Click at least three points around the bed first' : 'Click where the line should end first'); return; } finishDraft(); };
+$('#draftUndo').onclick = () => { if (!S.draft) return; S.draft.pts.pop(); if (!S.draft.pts.length) { S.draft = null; S.draftCur = null; } render(); };
+$('#draftCancel').onclick = () => { S.draft = null; S.draftCur = null; render(); };
+
+/* ---------- keyboard ---------- */
+window.addEventListener('keydown', e => {
+  const tag = e.target.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (!S.job) return;
+  const mod = e.ctrlKey || e.metaKey; const k = e.key.toLowerCase();
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && k === 'd') { e.preventDefault(); duplicateSel(); return; }
+  if (mod && k === 'a' && S.view === 'plan') { e.preventDefault(); S.sel = new Set(S.job.plants.map(p => p.id)); S.selS = new Set((S.job.shapes || []).filter(x => !x.locked).map(x => x.id)); render(); return; }
+  if (mod) return;
+  if (e.key === ' ') { if (!S.space) { S.space = true; cv.classList.add('panning'); } e.preventDefault(); return; }
+  if (k === 'tab' && S.view === 'plan' && S.draft?.pts.length) { e.preventDefault(); openLenBox(); return; }
+  if (k === 'enter' && S.draft) { finishDraft(); return; }
+  if ((k === 'delete' || k === 'backspace') && S.draft) { e.preventDefault(); S.draft.pts.pop(); if (!S.draft.pts.length) S.draft = null; render(); return; }
+  if (k === 'delete' || k === 'backspace') { e.preventDefault(); deleteSel(); return; }
+  if (k === 'escape') { finishDraft(); S.selS.clear(); S.sel.clear(); S.measure = null; S.calib = null; $('#dialog').hidden = true; S.selTag = null; setTool('select'); return; }
+  if (k === 'f') { fit(); return; }
+  const tools = { v: 'select', p: 'place', r: 'row', m: 'measure', h: 'pan', l: 'line', b: 'rect', d: 'bed' };
+  if (tools[k] && S.view === 'plan') { setTool(tools[k]); return; }
+  if (k.startsWith('arrow') && (S.sel.size || S.selS.size) && S.view === 'plan') {
+    e.preventDefault(); const step = (e.shiftKey ? 500 : 100) / mmpp();
+    const dx = k === 'arrowleft' ? -step : k === 'arrowright' ? step : 0, dy = k === 'arrowup' ? -step : k === 'arrowdown' ? step : 0;
+    pushUndo(); for (const p of S.job.plants) if (S.sel.has(p.id)) { p.x += dx; p.y += dy; }
+    for (const x of S.job.shapes || []) if (S.selS.has(x.id) && !x.locked) x.pts = x.pts.map(q => [q[0] + dx, q[1] + dy]);
+    markDirty(); render();
+  }
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') { S.space = false; cv.classList.remove('panning'); } });
+window.addEventListener('resize', () => render());
+
+function setTool(t) { if (S.draft && t !== S.draft.kind) finishDraft(); S.rectPend = null; S.tool = t; if (t !== 'measure') S.measure = null; if (t === 'row' && !S.rowSpacing && S.curType) $('#rowSpacing').value = typeOf(S.curType).spread; render(); }
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+$('#rowSpacing').addEventListener('input', e => { S.rowSpacing = parseFloat(e.target.value) || null; render(); });
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo; $('#fitBtn').onclick = fit;
+$('#viewSelect').addEventListener('change', e => setView(e.target.value));
+$('#tbScale').addEventListener('change', e => { const sh = curSheet(); if (!sh) return; pushUndo(); sh.scale = +e.target.value; sh.tagPos = {}; markDirty(); renderPane(); render(); });
+$('#tbRot').addEventListener('change', e => { const sh = curSheet(); if (!sh) return; pushUndo(); sh.rot = +e.target.value; sh.tagPos = {}; markDirty(); renderPane(); render(); });
+function setView(v) { S.view = v; S.selTag = null; S.drag = null; if (v !== 'plan') { S.selSheet = v; } fit(); renderPane(); }
+$('#selBar').addEventListener('click', e => {
+  if (e.target.id === 'tagSkip' || e.target.id === 'tagReset') {
+    const sh = curSheet(), t = S.selTag; if (!sh || !t) return; pushUndo();
+    if (e.target.id === 'tagSkip') { sh.skip = [...new Set([...(sh.skip || []), t])]; S.selTag = null; toast(typeOf(t).common + ' will be labelled on the next sheet that shows it'); }
+    else { const tp = { ...(sh.tagPos || {}) }; delete tp[t]; sh.tagPos = tp; }
+    markDirty(); renderPane(); render(); return;
+  }
+  if (e.target.id === 'lockBtn' || e.target.id === 'unlockBtn') {
+    const lock = e.target.id === 'lockBtn'; pushUndo();
+    for (const x of S.job.shapes || []) if (S.selS.has(x.id)) { if (lock) x.locked = true; else delete x.locked; }
+    if (lock) { S.selS.clear(); toast('Locked. Those lines stay put now. Click one to unlock it.'); }
+    markDirty(); render(); return;
+  }
+  if (e.target.id === 'delBtn') deleteSel();
+  if (e.target.id === 'dupBtn') duplicateSel();
+  if (e.target.id === 'spinBtn') { pushUndo(); for (const p of S.job.plants) if (S.sel.has(p.id)) p.r = Math.floor(Math.random() * 360); markDirty(); render(); }
+});
+$('#selBar').addEventListener('change', e => {
+  if (e.target.id === 'layerSel') { const z = e.target.value; pushUndo(); for (const p of S.job.plants) if (S.sel.has(p.id)) { if (z) p.z = z; else delete p.z; } markDirty(); render(); return; }
+  if (e.target.id !== 'swapSel' || !e.target.value) return; const t = e.target.value; pushUndo();
+  for (const p of S.job.plants) if (S.sel.has(p.id)) { p.t = t; } S.job.types[t] = { ...typeOf(t) }; markDirty(); render(); renderPane();
+});
+
+/* ---------- calibrate ---------- */
+function showScaleDialog() {
+  const dlg = $('#dialog'); dlg.hidden = false; const m = S.measure;
+  const px = Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y), cur = px * mmpp();
+  dlg.innerHTML = `<div class="row"><span class="lbl" style="flex:1">Measured ${(cur / 1000).toFixed(2)} m</span><button class="iconbtn" id="scaleX" aria-label="Close">✕</button></div>
+    <div class="note">If this line should be a different length (say it's along a dimension on the plan), type what it should be. Everything re-scales to match.</div>
+    <div class="row"><input type="text" id="scaleVal" inputmode="decimal" placeholder="e.g. 7290 mm or 7.29 m"><button class="btn primary" id="scaleOk">Set scale</button></div>`;
+  $('#scaleX').onclick = () => { dlg.hidden = true; };
+  const go = () => {
+    const raw = $('#scaleVal').value.trim().toLowerCase(); let n = parseFloat(raw.replace(/[^0-9.]/g, ''));
+    if (!(n > 0)) { toast('Type the real length, like 7290 or 7.29 m'); return; }
+    const mm = /mm/.test(raw) ? n : /m/.test(raw) ? n * 1000 : (n <= 100 ? n * 1000 : n);
+    pushUndo(); S.job.mmPerPx = mm / px; dlg.hidden = true; S.measure = null; symVersion = ''; markDirty(); renderPane(); render();
+    toast(`Scale set: that line is now ${(mm / 1000).toFixed(2)} m`);
+  };
+  $('#scaleOk').onclick = go; $('#scaleVal').onkeydown = e => { if (e.key === 'Enter') go(); };
+  $('#scaleVal').focus();
+}
+
+/* ---------- side panes ---------- */
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); S.editType = null; renderPane(); }));
+function setTab(t) { S.tab = t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); renderPane(); }
+let paneTimer = 0;
+function schedulePane() { clearTimeout(paneTimer); paneTimer = setTimeout(() => { if (S.tab !== 'plants' || !S.editType) renderPane(true); }, 250); }
+function renderPane(soft) {
+  const pane = $('#pane');
+  if (!S.job) { pane.innerHTML = `<div class="note">Loading…</div>`; return; }
+  if (S.tab === 'plants') return paneP(pane, soft);
+  if (S.tab === 'sheets') return paneSheets(pane);
+  if (S.tab === 'schedule') return paneSched(pane);
+  return paneJob(pane, soft);
+}
+function counts() { const m = new Map(); for (const p of S.job.plants) m.set(p.t, (m.get(p.t) || 0) + 1); return m; }
+function paneP(pane, soft) {
+  if (!soft || !pane.querySelector('#plantSearch')) {
+    const layers = [...new Set(S.lib.map(t => t.layer).filter(Boolean))].sort();
+    pane.innerHTML = `<div class="row"><input type="search" id="plantSearch" placeholder="Search name or botanical" value="${esc(S.search)}"><button class="btn small" id="newPlant">New plant</button></div>
+      <div class="row"><select id="plantFilter" aria-label="Show"><option value="all">All plants</option><option value="job">On this job</option><option value="native">Natives</option>${layers.map(l => `<option value="L:${esc(l)}">${esc(l)}</option>`).join('')}</select></div>
+      <div id="plantEd"></div><ul class="plist" id="plist"></ul>`;
+    $('#plantFilter').value = S.libFilter;
+    $('#plantFilter').onchange = e => { S.libFilter = e.target.value; listPlants(); };
+    $('#plantSearch').oninput = e => { S.search = e.target.value; listPlants(); };
+    $('#newPlant').onclick = () => { S.editType = { id: null, common: '', botanical: '', spread: .6, style: 'shrub', color: '#8fb07a' }; editorP(); };
+    $('#plist').addEventListener('click', e => {
+      const ed = e.target.closest('[data-edit]'); const it = e.target.closest('[data-type]');
+      if (ed) { S.editType = { ...typeOf(ed.dataset.edit) }; editorP(); return; }
+      if (it) { S.curType = it.dataset.type; S.rowSpacing = null; $('#rowSpacing').value = typeOf(S.curType).spread; if (S.view !== 'plan') setView('plan'); if (S.tool !== 'row') setTool('place'); listPlants(); render(); }
+    });
+    editorP();
+  }
+  listPlants();
+}
+function listPlants() {
+  const ul = $('#plist'); if (!ul) return; const q = S.search.trim().toLowerCase(); const cnt = counts();
+  const fl = S.libFilter;
+  const words = q.split(/\s+/).filter(Boolean);
+  const all = S.lib.filter(t => {
+    if (fl === 'job' && !cnt.get(t.id)) return false;
+    if (fl === 'native' && !t.native) return false;
+    if (fl.startsWith('L:') && t.layer !== fl.slice(2)) return false;
+    if (!words.length) return true; const hay = (t.common + ' ' + t.botanical).toLowerCase(); return words.every(w => hay.includes(w));
+  }).sort((a, b) => (cnt.get(b.id) ? 1 : 0) - (cnt.get(a.id) ? 1 : 0) || a.common.localeCompare(b.common));
+  const LIM = 120; const items = all.slice(0, LIM);
+  if (!S.lib.length) { ul.innerHTML = `<li class="note">${S.conn === 'connecting' ? 'Loading your plant list…' : 'No plants yet. Add your first one with New plant.'}</li>`; return; }
+  ul.innerHTML = items.map(t => `<li class="pitem${t.id === S.curType ? ' on' : ''}" data-type="${esc(t.id)}">${thumbSVG(t)}<div style="min-width:0"><div class="nm">${esc(t.common)}</div><div class="bt">${esc(t.botanical)}</div></div><div class="rt">${f2(t.spread)} m${cnt.get(t.id) ? `<span class="badge">${cnt.get(t.id)}</span>` : ''}<button class="iconbtn" data-edit="${esc(t.id)}" title="Edit ${esc(t.common)}" aria-label="Edit ${esc(t.common)}"><svg width="14" height="14" viewBox="0 0 16 16"><path d="M11 2 L14 5 L5.5 13.5 L2 14 L2.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></div></li>`).join('') + (all.length > LIM ? `<li class="note" style="padding:6px">Showing ${LIM} of ${all.length}. Type to narrow it down.</li>` : '') || `<li class="note">No match. Try New plant.</li>`;
+}
+function editorP() {
+  const box = $('#plantEd'); if (!box) return; const t = S.editType;
+  if (!t) { box.innerHTML = ''; return; }
+  const used = t.id ? (counts().get(t.id) || 0) : 0;
+  const op0 = Math.round((1 - (t.opacity ?? 1)) * 100), FLOWERS = ['#e3a3b8', '#c9739f', '#d0675e', '#e8a35a', '#e8d36a', '#a690c8', '#8fb0d8', '#ecebe2'];
+  box.innerHTML = `<div class="card ped"><div class="lbl">${t.id ? 'Edit plant' : 'New plant'}</div>
+    <button type="button" class="symbtn" id="pe-symbtn" title="Choose a symbol"><span id="pe-sym"></span><span class="symtxt"><span class="lbl">Symbol</span><b id="pe-symname"></b><span class="symlink">Change symbol…</span></span></button>
+    <input type="hidden" id="pe-style" value="${esc(t.style || 'shrub')}">
+    <div class="field"><label class="lbl" for="pe-common">Common name</label><input type="text" id="pe-common" value="${esc(t.common)}"></div>
+    <div class="field"><label class="lbl" for="pe-bot">Botanical name</label><input type="text" id="pe-bot" value="${esc(t.botanical)}"></div>
+    <div class="grid2"><div class="field"><label class="lbl" for="pe-spread">Spread (m)</label><input type="number" id="pe-spread" step="0.1" min="0.05" value="${t.spread}"></div>
+    <div class="field"><label class="lbl" for="pe-layer">Layer</label><select id="pe-layer"><option value="">By symbol</option>${LAYERS.slice().reverse().map(l => `<option${l === t.layer ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div></div>
+    <div class="field"><span class="lbl">Colour</span><div class="swrow">${SWATCHES.map(c => `<button type="button" class="swatch" data-sw="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}<input type="color" id="pe-color" value="${t.color}" aria-label="Pick any colour"></div></div>
+    <div class="field" id="pe-accent-row"><span class="lbl">Flower colour</span><div class="swrow">${FLOWERS.map(c => `<button type="button" class="swatch" data-ac="${c}" style="background:${c}" aria-label="Flower colour ${c}"></button>`).join('')}<input type="color" id="pe-accent" value="${t.accent || '#e3a3b8'}" aria-label="Pick any flower colour"></div></div>
+    <div class="field"><label class="lbl" for="pe-op">See-through <span id="pe-op-v" class="opv">${op0}%</span></label><input type="range" id="pe-op" min="0" max="100" step="5" value="${op0}"></div>
+    <div class="note">Layer: higher layers draw on top. To change single plants, select them on the plan.</div>
+    <div class="row"><button class="btn primary" id="pe-save">Save</button><button class="btn" id="pe-cancel">Cancel</button>${t.id ? `<button class="btn danger" id="pe-del" style="margin-left:auto">Delete</button>` : ''}</div>
+    ${t.id && used ? `<div class="note">Used ${used}× on this job. Changes update the drawing.</div>` : ''}</div>`;
+  const read = () => ({ ...t, common: $('#pe-common').value.trim(), botanical: $('#pe-bot').value.trim(), spread: Math.max(.05, parseFloat($('#pe-spread').value) || .5), style: $('#pe-style').value, layer: $('#pe-layer').value || undefined, opacity: +$('#pe-op').value ? 1 - $('#pe-op').value / 100 : undefined, color: $('#pe-color').value, accent: $('#pe-accent').value });
+  const prev = () => {
+    const v = read(); $('#pe-op-v').textContent = $('#pe-op').value + '%';
+    $('#pe-accent-row').hidden = styleBase(v.style) !== 'flower';
+    $('#pe-sym').innerHTML = `<svg viewBox="-1.12 -1.12 2.24 2.24">${symbolMarkup({ ...v, id: v.id || 'new' })}</svg>`;
+    $('#pe-symname').textContent = styleName(v.style);
+  };
+  box.querySelectorAll('input,select').forEach(i => i.addEventListener('input', prev));
+  box.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { $('#pe-color').value = b.dataset.sw; prev(); });
+  box.querySelectorAll('[data-ac]').forEach(b => b.onclick = () => { $('#pe-accent').value = b.dataset.ac; prev(); });
+  $('#pe-symbtn').onclick = () => openSymPicker(read(), s => { $('#pe-style').value = s; prev(); });
+  prev();
+  $('#pe-cancel').onclick = () => { S.editType = null; editorP(); };
+  $('#pe-save').onclick = () => {
+    const v = read(); if (!v.common) { toast('Give the plant a name'); return; }
+    if (!v.id) { v.id = 'p-' + v.common.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) + '-' + Math.random().toString(36).slice(2, 5); S.lib.push(v); S.curType = v.id; }
+    else { const i = S.lib.findIndex(x => x.id === v.id); if (i >= 0) S.lib[i] = v; else S.lib.push(v); if (S.job.types[v.id]) S.job.types[v.id] = { ...v }; }
+    S.editType = null; saveType(v); markDirty(); symVersion = ''; renderPane(); render();
+  };
+  const del = $('#pe-del'); if (del) del.onclick = () => {
+    if (used) { toast(`Remove the ${used} on this job first`); return; }
+    if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Click again to delete'; return; }
+    S.lib = S.lib.filter(x => x.id !== t.id); if (S.curType === t.id) S.curType = null; S.editType = null; saveType(t, true); renderPane(); render();
+  };
+}
+function paneSheets(pane) {
+  const j = S.job; const sel = j.sheets.find(s => s.id === S.selSheet) || j.sheets[0]; if (sel) S.selSheet = sel.id;
+  const sd = sheetData();
+  let h = `<div class="row"><span class="lbl" style="flex:1">Sheets</span><label class="note" for="sh-paper">Paper</label><select id="sh-paper" title="Paper you print on. The scale stays true."><option${paperName() === 'A3' ? ' selected' : ''}>A3</option><option${paperName() === 'A4' ? ' selected' : ''}>A4</option></select><button class="btn small" id="addSheet">Add sheet</button></div><div class="slist">`;
+  j.sheets.forEach((sh, i) => {
+    const nt = new Set(sd[sh.id].tagged.map(p => p.t)).size, info = sh.labels === 'tags' ? `${nt} tags` : sh.labels === 'both' ? `${nt} tags + schedule` : sh.labels === 'schedule' ? 'Plant schedule' : 'No labels';
+    h += `<div class="sitem${sh.id === S.selSheet ? ' on' : ''}" data-sheet="${sh.id}"><span class="sno">${sheetNo(sh)}</span><div style="min-width:0"><div style="font-weight:600">${esc(sh.title)}</div><div class="sub">1:${sh.scale} · ${info}</div></div><button class="btn small" data-open="${sh.id}">${S.view === sh.id ? 'Showing' : 'View'}</button></div>`;
+  });
+  h += `</div>`;
+  if (sel) {
+    const idx = j.sheets.indexOf(sel);
+    h += `<div class="card"><div class="lbl">${sheetNo(sel)} settings</div>
+      <div class="field"><label class="lbl" for="sh-title">Drawing title</label><input type="text" id="sh-title" value="${esc(sel.title)}"></div>
+      <div class="grid2"><div class="field"><label class="lbl" for="sh-scale">Scale</label><select id="sh-scale">${SCALES.map(s => `<option value="${s}"${s === sel.scale ? ' selected' : ''}>1:${s}</option>`).join('')}</select></div>
+      <div class="field"><label class="lbl" for="sh-rot">Rotate plan</label><select id="sh-rot">${[0, 90, 180, 270].map(r => `<option value="${r}"${(sel.rot || 0) === r ? ' selected' : ''}>${r}°</option>`).join('')}</select></div>
+      <div class="field"><label class="lbl" for="sh-labels">Labels</label><select id="sh-labels"><option value="tags"${sel.labels === 'tags' ? ' selected' : ''}>Plant tags</option><option value="schedule"${sel.labels === 'schedule' ? ' selected' : ''}>Plant schedule</option><option value="both"${sel.labels === 'both' ? ' selected' : ''}>Plant tags + schedule</option><option value="none"${sel.labels === 'none' ? ' selected' : ''}>None (full width)</option></select></div></div>
+      <div class="field"><span class="lbl">Frame size on paper (mm)</span><div class="row"><input type="number" id="sh-cw" min="20" max="${hasSched(sel) ? 232 : 400}" value="${Math.round(layout(sel).vp.w)}" aria-label="Frame width"><span class="note">×</span><input type="number" id="sh-ch" min="20" max="236" value="${Math.round(layout(sel).vp.h)}" aria-label="Frame height"><button class="btn small" id="sh-cfull">Full</button></div></div>
+      ${sel.labels !== 'none' ? `<div class="field"><span class="lbl">Site photo</span><div class="row">${sel.photo ? `<button class="btn small" id="sh-photo-rm">Remove photo</button>` : ''}${sel.photo && sel.photoBox ? `<button class="btn small" id="sh-photo-reset">Put back</button>` : ''}<label class="btn small">${sel.photo ? 'Replace' : 'Add photo'}<input type="file" id="sh-photo" accept="image/*" hidden></label></div>${sel.photo ? `<span class="note">Drag the photo on the sheet to move it. Pull a corner to make it bigger or smaller.</span>` : ''}</div>` : ''}
+      ${hasTags(sel) ? `<div class="row"><button class="btn small" id="sh-tidy">Tidy tags</button><span class="note">Resets tags you've dragged</span></div>` : ''}
+      ${hasTags(sel) && (sel.skip || []).length ? `<div class="field"><span class="lbl">Not labelled on this sheet</span><div class="row" style="flex-wrap:wrap">${sel.skip.map(t => `<button class="btn small" data-unskip="${esc(t)}" title="Label it here again">${esc(typeOf(t).common)} ✕</button>`).join('')}</div><span class="note">Click one to label it on this sheet again.</span></div>` : ''}
+      ${lastSheetInfo?.id === sel.id && lastSheetInfo.crossings && S.view === sel.id ? `<div class="warnbox">${lastSheetInfo.crossings} leader line${lastSheetInfo.crossings > 1 ? 's cross' : ' crosses'} (circled red). Drag a tag, or click Tidy tags.</div>` : ''}
+      <div class="row"><button class="btn small" id="sh-up"${idx === 0 ? ' disabled' : ''}>Move up</button><button class="btn small" id="sh-down"${idx === j.sheets.length - 1 ? ' disabled' : ''}>Move down</button><button class="btn small danger" id="sh-del" style="margin-left:auto">Delete</button></div>
+      <div class="note">Each plant is tagged on the first sheet it appears on, so nothing gets labelled twice. Open the sheet to change its window: drag the square handles to resize it, drag inside it to slide the plan around.</div></div>`;
+  }
+  pane.innerHTML = h;
+  pane.querySelectorAll('[data-sheet]').forEach(el => el.onclick = e => { if (e.target.closest('[data-open]')) return; S.selSheet = el.dataset.sheet; renderPane(); render(); });
+  pane.querySelectorAll('[data-open]').forEach(b => b.onclick = () => setView(b.dataset.open));
+  $('#sh-paper').onchange = e => { S.job.paper = e.target.value; markDirty(); renderPane(); render(); toast(e.target.value === 'A4' ? 'Printing on A4. The scale stays true, so each sheet shows less of the garden. Try a smaller scale like 1:150 if it doesn\u2019t fit.' : 'Printing on A3'); };
+  $('#addSheet').onclick = () => {
+    pushUndo(); const r = cv.getBoundingClientRect(), c = S.camPlan;
+    const sh = newSheet('Area ' + (j.sheets.length), 'tags', 125, j);
+    if (j.underlay) { sh.cx = (r.width / 2 - c.x) / c.z; sh.cy = (r.height / 2 - c.y) / c.z; }
+    j.sheets.push(sh); S.selSheet = sh.id; markDirty(); renderPane(); render();
+  };
+  if (!sel) return;
+  const upd = (fn) => { pushUndo(); fn(); markDirty(); renderPane(); render(); };
+  $('#sh-title').onchange = e => upd(() => sel.title = e.target.value.trim() || 'Untitled');
+  $('#sh-scale').onchange = e => upd(() => sel.scale = +e.target.value);
+  $('#sh-labels').onchange = e => upd(() => sel.labels = e.target.value);
+  const crop = () => upd(() => { const L = layout(sel); sel.crop = { x: L.vp.x, y: L.vp.y, w: +$('#sh-cw').value || 232, h: +$('#sh-ch').value || 236 }; });
+  $('#sh-cw').onchange = crop; $('#sh-ch').onchange = crop;
+  $('#sh-cfull').onclick = () => upd(() => { sel.crop = null; });
+  $('#sh-rot').onchange = e => upd(() => { sel.rot = +e.target.value; sel.tagPos = {}; });
+  pane.querySelectorAll('[data-unskip]').forEach(b => b.onclick = () => upd(() => { sel.skip = (sel.skip || []).filter(t => t !== b.dataset.unskip); }));
+  const tidy = $('#sh-tidy'); if (tidy) tidy.onclick = () => upd(() => { sel.tagPos = {}; sel.anchors = {}; });
+  $('#sh-up').onclick = () => upd(() => { const i = j.sheets.indexOf(sel); j.sheets.splice(i, 1); j.sheets.splice(i - 1, 0, sel); });
+  $('#sh-down').onclick = () => upd(() => { const i = j.sheets.indexOf(sel); j.sheets.splice(i, 1); j.sheets.splice(i + 1, 0, sel); });
+  const del = $('#sh-del'); del.onclick = () => {
+    if (j.sheets.length === 1) { toast('A job needs at least one sheet'); return; }
+    if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Click again'; return; }
+    upd(() => { j.sheets = j.sheets.filter(s => s !== sel); S.selSheet = j.sheets[0].id; if (S.view === sel.id) S.view = 'plan'; });
+  };
+  const ph = $('#sh-photo'); if (ph) ph.onchange = async e => { const f = e.target.files[0]; if (!f) return; await setPhoto(sel, f); };
+  const rm = $('#sh-photo-rm'); if (rm) rm.onclick = () => upd(() => { sel.photo = null; sel.photoBox = null; sel.photoAR = null; });
+  const prs = $('#sh-photo-reset'); if (prs) prs.onclick = () => upd(() => sel.photoBox = null);
+}
+function paneSched(pane) {
+  const j = S.job, cnt = counts(); const sd = sheetData();
+  const rows = [...cnt].map(([t, n]) => ({ t: typeOf(t), n })).sort((a, b) => a.t.common.localeCompare(b.t.common));
+  const total = j.plants.length; const anyTags = j.sheets.some(hasTags);
+  const unl = anyTags ? j.plants.filter(p => !sd._claimed.has(p.id)).length : 0;
+  pane.innerHTML = `<div class="row"><span class="lbl" style="flex:1">Whole job · ${total} plants · ${rows.length} types</span><button class="btn small" id="copySched"${rows.length ? '' : ' disabled'}>Copy list</button></div>
+    ${unl ? `<div class="warnbox">${unl} plant${unl > 1 ? 's aren’t' : ' isn’t'} inside any tagged sheet, so ${unl > 1 ? 'they won’t' : 'it won’t'} get a label.</div>` : ''}
+    ${rows.length ? `<table class="sched"><thead><tr><th>Qty</th><th>Plant</th></tr></thead><tbody>${rows.map(r => `<tr><td class="q">${r.n}</td><td>${esc(r.t.common)}<div class="b">${esc(r.t.botanical)}</div></td></tr>`).join('')}</tbody></table>` : `<div class="note">No plants on the plan yet.</div>`}
+    <textarea id="schedText" style="position:absolute;left:-9999px" aria-hidden="true" tabindex="-1">${esc(rows.map(r => `${r.n}\t${r.t.common}\t${r.t.botanical}`).join('\n'))}</textarea>
+    <div class="note">Copy list gives quantity, common and botanical name on separate columns, ready to paste into a sheet or a quote.</div>`;
+  const cb = $('#copySched'); if (cb) cb.onclick = () => { const txt = $('#schedText').value; navigator.clipboard.writeText(txt).then(() => toast('Plant list copied'), () => { const ta = $('#schedText'); ta.style.left = '0'; ta.select(); toast('Press Ctrl+C to copy'); setTimeout(() => ta.style.left = '-9999px', 4000); }); };
+}
+function paneJob(pane) {
+  const j = S.job, u = j.underlay;
+  const ratio = u?.ptPerPx && j.mmPerPx ? j.mmPerPx / (PT_MM * u.ptPerPx) : null;
+  pane.innerHTML = `<div class="card"><div class="lbl">Title block</div>
+    <div class="field"><label class="lbl" for="jb-name">Project</label><input type="text" id="jb-name" value="${esc(j.name)}"></div>
+    <div class="field"><label class="lbl" for="jb-client">Client</label><input type="text" id="jb-client" value="${esc(j.client)}"></div>
+    <div class="grid2"><div class="field"><label class="lbl" for="jb-date">Date</label><input type="date" id="jb-date" value="${esc(j.date)}"></div><div class="field"><label class="lbl" for="jb-drawn">Drawn</label><input type="text" id="jb-drawn" value="${esc(j.drawn)}" placeholder="XX"></div></div>
+    <div class="field"><label class="lbl" for="jb-status">Status / revision</label><input type="text" id="jb-status" value="${esc(j.status)}"></div></div>
+  ${!u ? `<div class="card"><div class="lbl">Blank grid</div>${j.grid ? `<div class="row"><input type="number" id="jb-gw" min="2" max="300" value="${j.grid.w}" aria-label="Grid width in metres"><span class="note">×</span><input type="number" id="jb-gh" min="2" max="300" value="${j.grid.h}" aria-label="Grid length in metres"><span class="note">m</span></div><div class="note">The 1 m grid you draw on. Make it big enough for the site.</div>` : `<button class="btn small" id="jb-grid">Use a blank grid instead</button><div class="note">For jobs with no builder's plan.</div>`}</div>` : ''}
+  <div class="card"><div class="lbl">Builder's plan</div>
+    ${u ? `<div class="note">${esc(u.name || 'Plan loaded')}${u.page ? ` · page ${u.page}` : ''}</div>` : `<div class="note">Load the builder's PDF or a photo of the plan.</div>`}
+    <div class="row"><label class="btn small">${u ? 'Replace' : 'Load plan'}<input type="file" id="jb-file" accept="application/pdf,image/*" hidden></label><label class="note" for="jb-page">PDF page</label><input type="number" id="jb-page" min="1" value="${u?.page || 1}" style="width:60px;flex:none"></div>
+    ${u ? `<div class="field"><label class="lbl" for="jb-fade">Fade</label><input type="range" id="jb-fade" min="0" max="0.9" step="0.05" value="${u.fade ?? .5}"></div>
+    <label class="row note"><input type="checkbox" id="jb-grey"${u.grey ? ' checked' : ''}> Show in grey (drops the red and blue)</label>` : ''}</div>
+  <div class="card"><div class="lbl">Scale</div>
+    ${!u && j.grid ? `<div class="note">The blank grid is already to scale (each square is 1 m).</div>` : j.mmPerPx ? `<div class="note">${ratio ? `Plan drawn at about <b>1:${Math.round(ratio)}</b>` : `1 pixel = ${j.mmPerPx.toFixed(2)} mm`}</div>` : `<div class="warnbox">Scale not set yet. Plant sizes won't be right until it is.</div>`}
+    ${u?.ptPerPx ? `<div class="row"><span class="note">Builder's plan is</span><select id="jb-ratio">${[50, 75, 100, 125, 150, 200, 250, 300, 400, 500].map(r => `<option value="${r}"${ratio && Math.abs(ratio - r) < .5 ? ' selected' : ''}>1:${r}</option>`).join('')}</select><button class="btn small" id="jb-ratio-ok">Use</button></div><div class="note">Only right if the PDF is the builder's original A3 (not a scan).</div>` : ''}
+    <button class="btn small" id="jb-calib"${u ? '' : ' disabled'}>Set scale by measuring…</button>
+    <div class="note">Use Measure (M): drag along a dimension printed on the plan, then type what it should have been.</div></div>
+  <div class="card"><div class="lbl">This job</div><div class="row"><button class="btn small danger" id="jb-del">Delete job</button></div></div>`;
+  const set = (k, v) => { j[k] = v; markDirty(); if (k === 'name' || k === 'client') refreshJobSelect(); render(); };
+  $('#jb-name').oninput = e => set('name', e.target.value);
+  $('#jb-client').oninput = e => set('client', e.target.value);
+  $('#jb-date').onchange = e => set('date', e.target.value);
+  $('#jb-drawn').oninput = e => set('drawn', e.target.value);
+  $('#jb-status').oninput = e => set('status', e.target.value);
+  const gb = $('#jb-grid'); if (gb) gb.onclick = () => { startGrid(30, 20); renderPane(); };
+  const gset = () => { pushUndo(); j.grid = { w: clamp(+$('#jb-gw').value || 30, 2, 300), h: clamp(+$('#jb-gh').value || 20, 2, 300) }; markDirty(); render(); };
+  if ($('#jb-gw')) { $('#jb-gw').onchange = gset; $('#jb-gh').onchange = gset; }
+  $('#jb-file').onchange = e => { const f = e.target.files[0]; if (f) loadUnderlay(f, +$('#jb-page').value || 1); };
+  $('#jb-page').onchange = e => { if (S.pdfFile && u) loadUnderlay(S.pdfFile, +e.target.value || 1); };
+  const fd = $('#jb-fade'); if (fd) fd.oninput = e => { u.fade = +e.target.value; markDirty(); render(); };
+  const gr = $('#jb-grey'); if (gr) gr.onchange = e => { u.grey = e.target.checked; markDirty(); render(); };
+  const ro = $('#jb-ratio-ok'); if (ro) ro.onclick = () => { pushUndo(); j.mmPerPx = PT_MM * u.ptPerPx * +$('#jb-ratio').value; markDirty(); renderPane(); render(); toast('Scale set to 1:' + $('#jb-ratio').value); };
+  $('#jb-calib').onclick = () => { setView('plan'); setTool('measure'); toast('Drag along a dimension on the plan, then type what it should be'); };
+  const del = $('#jb-del'); del.onclick = async () => {
+    if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Click again to delete this job'; return; }
+    const id = j.id; S.jobs = S.jobs.filter(x => x.id !== id);
+    if (S.db) { try { await S.db.doc('jobdata/' + id).delete(); await S.db.doc('jobs/' + id).delete(); } catch (err) { toast('Could not delete: ' + (err.message || err.code)); } }
+    if (S.jobs.length) openJob(S.jobs[0].id); else startJob(blankJob());
+  };
+}
+
+/* ---------- files ---------- */
+function busy(on, txt) { $('#busy').hidden = !on; if (txt) $('#busyText').textContent = txt; }
+async function loadUnderlay(file, pageNo) {
+  const j = S.job; busy(true, 'Reading the plan…');
+  try {
+    let blob, w, h, ptPerPx = null, page = null;
+    if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) {
+      if (!window.pdfjsLib) throw new Error('The PDF reader did not load. Check your connection and reload.');
+      S.pdfFile = file;
+      const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+      page = clamp(pageNo || 1, 1, pdf.numPages);
+      const pg = await pdf.getPage(page); const v1 = pg.getViewport({ scale: 1 });
+      const rs = 3600 / Math.max(v1.width, v1.height); const vp = pg.getViewport({ scale: rs });
+      const can = document.createElement('canvas'); can.width = Math.round(vp.width); can.height = Math.round(vp.height);
+      const ctx = can.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, can.width, can.height);
+      await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      blob = await new Promise(r => can.toBlob(r, 'image/png')); w = can.width; h = can.height; ptPerPx = 1 / rs;
+      if (pdf.numPages > 1) toast(`Using page ${page} of ${pdf.numPages}. Change it under Job.`);
+    } else {
+      const bmp = await createImageBitmap(file); w = bmp.width; h = bmp.height; blob = file;
+    }
+    let asset = null;
+    if (S.assets) { busy(true, 'Saving the plan…'); try { const r = await S.assets.upload(blob, { type: blob.type || 'image/png' }); asset = r.id; } catch (err) { toast('Plan shown but not saved: ' + (err.message || err.code)); } }
+    const first = !j.underlay;
+    pushUndo();
+    j.underlay = { asset, w, h, ptPerPx, fade: j.underlay?.fade ?? .55, grey: j.underlay?.grey ?? true, name: file.name, page };
+    if (!j.mmPerPx && ptPerPx) j.mmPerPx = PT_MM * ptPerPx * 100;
+    if (first && !j.plants.length) j.sheets.forEach(sh => { sh.cx = w / 2; sh.cy = h / 2; });
+    setUnderlayBlob(blob); markDirty(); setView('plan'); renderPane();
+    if (first) toast('Plan loaded. Next: set the scale under Job.');
+  } catch (err) { toast(err.message || 'Could not read that file'); }
+  busy(false);
+}
+function setUnderlayBlob(blob) {
+  if (S.ulURL) URL.revokeObjectURL(S.ulURL);
+  S.ulBlob = blob; S.ulURL = blob ? URL.createObjectURL(blob) : null;
+  const u = S.job?.underlay;
+  $('#ulDefs').innerHTML = u && S.ulURL ? `<image id="ulImg" href="${S.ulURL}" width="${u.w}" height="${u.h}"/>` : '';
+  render();
+}
+async function setPhoto(sh, file) {
+  busy(true, 'Adding photo…');
+  try {
+    const bmp = await createImageBitmap(file); const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const can = document.createElement('canvas'); can.width = Math.round(bmp.width * sc); can.height = Math.round(bmp.height * sc);
+    can.getContext('2d').drawImage(bmp, 0, 0, can.width, can.height);
+    const blob = await new Promise(r => can.toBlob(r, 'image/jpeg', .85));
+    let id = 'local-' + uid();
+    if (S.assets) { try { id = (await S.assets.upload(blob, { type: 'image/jpeg' })).id; } catch (err) { toast('Photo shown but not saved: ' + (err.message || err.code)); } }
+    S.photoBlobs[id] = blob; S.photoURLs[id] = URL.createObjectURL(blob);
+    pushUndo(); sh.photo = id; sh.photoAR = can.width / can.height; markDirty(); renderPane(); render();
+  } catch (err) { toast('Could not read that photo'); }
+  busy(false);
+}
+function loadPhoto(id) { if (!window.psFetchBlob || loadPhoto.busy[id]) return; loadPhoto.busy[id] = 1; fetchBlob(id).then(b => { S.photoBlobs[id] = b; S.photoURLs[id] = URL.createObjectURL(b); render(); }).catch(() => { }); }
+loadPhoto.busy = {};
+async function fetchBlob(id) { if (window.psFetchBlob) return window.psFetchBlob(id); const r = await fetch('/_blob/' + id); if (!r.ok) throw new Error('missing'); return r.blob(); }
+const blobToDataURL = b => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(b); });
+$('#emptyFile').onchange = e => { const f = e.target.files[0]; if (f) loadUnderlay(f, 1); };
+function startGrid(w, h) {
+  const j = S.job; pushUndo();
+  j.grid = { w, h }; if (!j.mmPerPx) j.mmPerPx = 10;
+  const ss = siteSize(j); if (!j.plants.length) j.sheets.forEach(sh => { sh.cx = ss.w / 2; sh.cy = ss.h / 2; });
+  markDirty(); setView('plan'); setTool('bed'); toast('Blank grid ready. Draw a bed with Bed, or lines and boxes.');
+}
+$('#emptyGrid').onclick = () => startGrid(30, 20);
+
+/* ---------- export ---------- */
+async function greyImage(href) {
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = href; });
+  const can = document.createElement('canvas'); can.width = im.naturalWidth; can.height = im.naturalHeight;
+  const ctx = can.getContext('2d'); ctx.filter = 'grayscale(1)'; ctx.drawImage(im, 0, 0); return can.toDataURL('image/png');
+}
+async function buildPDF() {
+  const j = S.job; const { jsPDF } = window.jspdf;
+  const a4 = j.paper === 'A4', PW = a4 ? 297 : 420, PH = a4 ? 210 : 297, fmt = a4 ? 'a4' : 'a3';
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: fmt, compress: true });
+  const ulHref = S.ulBlob ? await blobToDataURL(S.ulBlob) : null;
+  const sd = sheetData(); const types = jobTypes(); let ulGrey = null;
+  for (let i = 0; i < j.sheets.length; i++) {
+    const sh = j.sheets[i]; busy(true, `Drawing ${sheetNo(sh)} of ${j.sheets.length}…`);
+    let photoHref = null;
+    if (sh.photo) { try { const b = S.photoBlobs[sh.photo] || (S.photoBlobs[sh.photo] = await fetchBlob(sh.photo)); photoHref = await blobToDataURL(b); } catch (e) { photoHref = null; } }
+    if (i) doc.addPage(fmt, 'landscape');
+    // Vector first: lines and text stay sharp at any print size. If that fails, fall back to a high-detail picture.
+    let ok = false;
+    if (typeof doc.svg === 'function') {
+      try {
+        if (ulHref && S.job.underlay?.grey && !ulGrey) ulGrey = await greyImage(ulHref);
+        const { markup } = sheetMarkup(sd[sh.id], { vector: true, ulHref: (S.job.underlay?.grey ? ulGrey : ulHref) || 'data:,', photoHref: photoHref || 'data:,', logoHref: LOGO });
+        const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;width:10px;height:10px;overflow:hidden';
+        const symIn = new Map(types.map(t => [esc(t.id), symbolMarkup(t)]));
+        const vm = markup.replace(/<image\b[^>]*href="data:,"[^>]*\/>/g, '').replace(/<use\b[^>]*href="#ulImg"[^>]*\/>/g, '').replace(/<image href=/g, '<image xlink:href=')
+          .replace(/<use href="#sym-([^"]+)"([^>]*)\/>/g, (m, id, at) => symIn.has(id) ? `<g${at}>${symIn.get(id)}</g>` : ''); // the PDF maker clips reused symbols, so draw each one in place
+        host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="297" viewBox="0 0 420 297"><defs>${symDefs(types).replace(/<use href=/g, '<use xlink:href=')}</defs>${vm}</svg>`;
+        document.body.appendChild(host);
+        try { await doc.svg(host.firstElementChild, { x: 0, y: 0, width: PW, height: PH }); ok = true; } finally { host.remove(); }
+      } catch (e) { console.warn('vector PDF failed, using picture', e); }
+    }
+    if (!ok) {
+      const { markup } = sheetMarkup(sd[sh.id], { ulHref: ulHref || 'data:,', photoHref: photoHref || 'data:,', logoHref: LOGO });
+      const W = 4800, H = 3394; // about 290 dots per inch on A3
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 420 297"><defs><filter id="grey"><feColorMatrix type="saturate" values="0"/></filter>${symDefs(types)}</defs>${markup}</svg>`;
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      try {
+        const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Could not draw ' + sheetNo(sh))); im.src = url; });
+        const can = document.createElement('canvas'); can.width = W; can.height = H;
+        const ctx = can.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.drawImage(img, 0, 0, W, H);
+        doc.addImage(can.toDataURL('image/png'), 'PNG', 0, 0, PW, PH, undefined, 'FAST');
+      } finally { URL.revokeObjectURL(url); }
+    }
+  }
+  return doc.output('blob');
+}
+S.buildPDF = buildPDF;
+$('#exportBtn').onclick = async () => {
+  if (!S.job) return;
+  if (!S.downloads) { toast('Downloads aren’t available in this view. Please reload the page and try again.'); return; }
+  try {
+    busy(true, 'Preparing PDF…');
+    const blob = await buildPDF(); busy(false);
+    const name = (S.job.name || 'Plan').replace(/[^\w\- ]+/g, '').trim() + ' - Landscape Plan ' + paperName() + '.pdf';
+    await S.downloads.save({ filename: name, data: blob });
+    toast('PDF saved');
+  } catch (err) { busy(false); if (err?.code !== 'declined') toast(err?.message || 'Export failed'); }
+};
+
+/* ---------- storage ---------- */
+let saveTimer = 0, saving = false, saveAgain = false;
+function setSave(t, bad) { const el = $('#saveState'); el.textContent = t; el.classList.toggle('bad', !!bad); }
+function markDirty() { S.dirty = true; schedulePane(); if (!S.db) { setSave('Not saved: saving is off in this view', true); return; } setSave('Unsaved changes'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 1200); }
+async function saveNow() {
+  if (!S.db || !S.job) return; if (saving) { saveAgain = true; return; }
+  saving = true; setSave('Saving…');
+  try {
+    const body = serializeJob(S.job);
+    if (JSON.stringify(body).length > 250000) throw { message: 'This job is too big to save in one piece' };
+    await S.db.doc('jobdata/' + S.job.id).set(body);
+    const meta = { name: S.job.name, client: S.job.client, updatedAt: body.updatedAt };
+    await S.db.doc('jobs/' + S.job.id).set(meta);
+    const ex = S.jobs.find(x => x.id === S.job.id); if (ex) Object.assign(ex, meta); else S.jobs.unshift({ id: S.job.id, ...meta });
+    S.dirty = false; setSave('Saved');
+  } catch (err) { setSave('Not saved: ' + (err.message || err.code), true); }
+  saving = false; if (saveAgain) { saveAgain = false; saveNow(); }
+}
+/* The plant list lives in several documents under library/. Each change re-reads just the
+   document that holds that plant and writes it back, so an older open page can't wipe the rest. */
+let libQueue = Promise.resolve(); const libPending = new Map();
+function saveType(t, del) {
+  if (!S.db) { toast('Plant list changes aren\u2019t saved in this view'); return; }
+  libPending.set(t.id, del ? null : { ...t });
+  const shard = S.libShardOf[t.id] || 'mine';
+  libQueue = libQueue.then(async () => {
+    try {
+      const ref = S.db.doc('library/' + shard); const snap = await withTimeout(ref.get());
+      let types = snap.exists ? (snap.data().types || []).map(x => ({ ...x })) : [];
+      const i = types.findIndex(x => x.id === t.id);
+      if (del) { if (i >= 0) types.splice(i, 1); } else if (i >= 0) types[i] = { ...t }; else types.push({ ...t });
+      await ref.set({ types, updatedAt: Date.now() });
+      S.libShardOf[t.id] = shard;
+    } catch (err) { toast('Plant list not saved: ' + (err.message || err.code)); }
+    libPending.delete(t.id);
+  });
+}
+function applyLibrary(snap) {
+  const shards = {}; const shardOf = {}; const byId = new Map();
+  for (const d of snap.docs.slice().sort((a, b) => a.id.localeCompare(b.id))) { const ts = d.data().types || []; shards[d.id] = ts; for (const t of ts) { byId.set(t.id, { ...t }); shardOf[t.id] = d.id; } }
+  for (const [id, t] of libPending) { if (t) byId.set(id, t); else byId.delete(id); }
+  S.lib = [...byId.values()]; S.libShards = shards; S.libShardOf = shardOf;
+  for (const id of Object.keys(S.job?.types || {})) if (byId.has(id)) S.job.types[id] = { ...byId.get(id) };
+  symVersion = ''; if (!(S.tab === 'plants' && S.editType)) renderPane(true); render();
+}
+const withTimeout = (p, ms = 12000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ message: 'took too long to answer' }), ms))]);
+function refreshJobSelect() {
+  const sel = $('#jobSelect'); const list = S.jobs.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  if (S.job && !list.find(x => x.id === S.job.id)) list.unshift({ id: S.job.id, name: S.job.name, client: S.job.client });
+  sel.innerHTML = list.map(x => { const nm = x.id === S.job?.id ? S.job.name : x.name; const cl = x.id === S.job?.id ? S.job.client : x.client; return `<option value="${esc(x.id)}">${esc(nm || 'Untitled')}${cl ? ' · ' + esc(cl) : ''}</option>`; }).join('');
+  if (S.job) sel.value = S.job.id;
+}
+$('#jobSelect').onchange = async e => { clearTimeout(saveTimer); if (S.dirty) await saveNow(); openJob(e.target.value); };
+$('#newJobBtn').onclick = async () => { clearTimeout(saveTimer); if (S.dirty) await saveNow(); startJob(blankJob()); setTab('job'); toast('New job started. Load the builder’s plan.'); markDirty(); };
+function startJob(j) {
+  S.job = j; S.undo = []; S.redo = []; S.sel.clear(); S.view = 'plan'; S.selSheet = j.sheets[0]?.id; S.selTag = null; S.measure = null; S.calib = null;
+  try { localStorage.setItem('ps-last', j.id); } catch (e) { }
+  symVersion = ''; setUnderlayBlob(null); refreshJobSelect(); renderPane(); fit();
+}
+async function openJob(id) {
+  if (!S.db) return;
+  busy(true, 'Opening job…');
+  try {
+    const snap = await withTimeout(S.db.doc('jobdata/' + id).get());
+    if (!snap.exists) throw { message: 'That job could not be found' };
+    const j = parseJob(id, JSON.parse(JSON.stringify(snap.data()))); // saved data comes back read-only; work on an editable copy
+    startJob(j);
+    if (j.underlay?.asset) { try { setUnderlayBlob(await fetchBlob(j.underlay.asset)); } catch (e) { toast('The builder’s plan image could not be loaded'); } }
+    setSave('Saved'); fit();
+  } catch (err) { toast('Could not open job: ' + (err.message || err.code)); }
+  busy(false);
+}
+async function boot() {
+  startJob(blankJob()); setSave('Connecting…');
+  let db = null;
+  try {
+    if (window.claude?.use) {
+      const [d, a, dl] = await Promise.all([claude.use('db'), claude.use('assets'), claude.use('downloads')]);
+      db = d; S.assets = a; S.downloads = dl;
+    }
+  } catch (e) { db = null; }
+  S.db = db;
+  if (!db) { S.conn = 'off'; setSave('Saving is off in this view', true); renderPane(); return; }
+  try {
+    await new Promise((resolve) => {
+      let done = false; const fin = () => { if (!done) { done = true; resolve(); } };
+      setTimeout(() => { if (!done) { toast('Plant list is slow to load'); fin(); } }, 10000);
+      db.collection('library').onSnapshot(snap => { applyLibrary(snap); if (!snap.metadata.fromCache) fin(); }, err => { toast('Plant list could not load: ' + (err.message || err.code)); fin(); });
+    });
+    const jobs = await withTimeout(db.collection('jobs').get());
+    S.jobs = jobs.docs.map(d => ({ id: d.id, ...d.data() }));
+    S.conn = 'on';
+    let last = null; try { last = localStorage.getItem('ps-last'); } catch (e) { }
+    const pick = S.jobs.find(x => x.id === last) || S.jobs.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+    if (pick) await openJob(pick.id); else { refreshJobSelect(); setSave('New job (not saved yet)'); }
+    renderPane(); render();
+  } catch (err) { S.conn = 'off'; setSave('Could not reach saved jobs: ' + (err.message || err.code), true); renderPane(); }
+}
+
+/* ---------- toast ---------- */
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 3200); }
+
+window.addEventListener('error', ev => toast('Something went wrong: ' + (ev.message || 'unknown error')));
+window.addEventListener('unhandledrejection', ev => toast('Something went wrong: ' + (ev.reason?.message || ev.reason || 'unknown error')));
+boot();
+})();
+</script>
+
+</body></html>
