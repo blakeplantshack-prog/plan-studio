@@ -1,8 +1,9 @@
-/* Filled in once the Supabase project exists. The "key" is Supabase's public (anon) key:
-   it is safe to publish because the database only lets signed-in staff read or write. */
+/* Website settings. The "key" is Supabase's public key: it is safe to publish because the
+   database only lets signed-in staff (emails in the staff table) read or write anything. */
 window.PS_CONFIG = {
-  url: '',
-  key: '',
+  name: 'Greenline Studio',
+  url: 'https://vzyfwpetgxyytlhdajrs.supabase.co',
+  key: 'sb_publishable__yuXbgT_zGuVNRgNIsAiXA__rNukOei',
   google: false,
   logo: ''
 };

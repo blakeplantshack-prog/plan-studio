@@ -68,7 +68,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const gate = document.createElement('div'); gate.className = 'gate'; gate.hidden = true;
   gate.innerHTML = `<div class="box" role="dialog" aria-label="Sign in">
-    ${C.logo ? `<img class="logo" src="${C.logo}" alt="">` : ''}<h1>Plan Studio</h1><p>Sign in with your work email to open your planting plans.</p>
+    ${C.logo ? `<img class="logo" src="${C.logo}" alt="">` : ''}<h1>${C.name || 'Greenline Studio'}</h1><p>Sign in with your work email to open your planting plans.</p>
     <div id="g-in">${C.google ? `<button type="button" id="g-google" class="alt">Sign in with Google</button><p style="text-align:center;margin:4px 0 10px">or</p>` : ''}
     <input type="email" id="g-email" placeholder="you@theplantshack.com.au" autocomplete="email"><button type="button" id="g-send">Email me a sign-in link</button></div>
     <div id="g-out" hidden><p id="g-who"></p><button type="button" id="g-signout" class="alt">Use a different email</button></div>
@@ -90,6 +90,42 @@
   });
   gate.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'g-email') $g('#g-send').click(); });
 
+  /* ---------- one-off import of a backup file made in the old app (All jobs > Download a backup) ---------- */
+  function importPanel() {
+    const p = document.createElement('div'); p.className = 'gate';
+    p.innerHTML = `<div class="box"><h1>Bring in a backup</h1><p>Pick the backup file you downloaded from the old app. Jobs and plants already on the website are left alone unless you tick the box.</p>
+      <input type="file" id="i-file" accept=".json,application/json"><label style="display:block;font-size:14px;margin:4px 0 12px"><input type="checkbox" id="i-over"> Replace ones already here</label>
+      <button type="button" id="i-go">Bring it in</button><button type="button" id="i-x" class="alt">Close</button><div class="msg" id="i-msg"></div></div>`;
+    document.body.appendChild(p);
+    const m = (t, bad) => { const e = p.querySelector('#i-msg'); e.textContent = t; e.className = 'msg' + (bad ? ' err' : ''); };
+    p.querySelector('#i-x').onclick = () => { history.replaceState(null, '', here); location.reload(); };
+    p.querySelector('#i-go').onclick = async ev => {
+      const f = p.querySelector('#i-file').files[0]; if (!f) { m('Pick the backup file first.', true); return; }
+      const over = p.querySelector('#i-over').checked; ev.target.disabled = true;
+      try {
+        m('Reading the file…'); const b = JSON.parse(await f.text());
+        if (b.format !== 'plan-studio-backup') throw new Error("That file isn't a backup from the app.");
+        const ids = Object.keys(b.assets || {}); let n = 0, skipped = 0;
+        for (const id of ids) {
+          m(`Plans and photos ${++n} of ${ids.length}…`);
+          const a = b.assets[id], bin = atob(a.b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          const { error } = await sb.storage.from('assets').upload(id, new Blob([u], { type: a.type }), { contentType: a.type, upsert: over });
+          if (error && !/exists|duplicate/i.test(error.message)) throw error; if (error) skipped++;
+        }
+        let added = 0, kept = 0;
+        for (const col of ['library', 'jobdata', 'jobs']) {
+          const rows = (b.docs[col] || []);
+          const { data: have, error: e1 } = await sb.from('docs').select('id').eq('collection', col); if (e1) throw e1;
+          const there = new Set(have.map(r => r.id));
+          const todo = rows.filter(r => over || !there.has(r.id)); kept += rows.length - todo.length;
+          for (const r of todo) { m(`Saving ${col} ${++added}…`); const { error } = await sb.from('docs').upsert({ collection: col, id: r.id, data: r.data, updated_at: new Date().toISOString() }); if (error) throw error; }
+        }
+        m(`Done. ${added} saved, ${kept} already here and left alone, ${ids.length} plans and photos. Click Close to open the app.`);
+      } catch (e) { m('Stopped: ' + (e.message || e), true); }
+      ev.target.disabled = false;
+    };
+  }
+
   let started = false;
   async function check(session) {
     if (started) return;
@@ -98,10 +134,11 @@
     const { data, error } = await sb.rpc('am_i_staff');
     if (error || !data) {
       $g('#g-in').hidden = true; $g('#g-out').hidden = false;
-      $g('#g-who').textContent = error ? 'Could not check your access: ' + error.message : `${email} isn't on the Plan Studio staff list yet. Ask Blake to add you.`;
+      $g('#g-who').textContent = error ? 'Could not check your access: ' + error.message : `${email} isn't on the staff list yet. Ask Blake to add you.`;
       show(); return;
     }
     started = true; gate.hidden = true; ready();
+    if (location.hash === '#import') importPanel();
     const brand = document.querySelector('.brand');
     if (brand && !brand.querySelector('.ps-signout')) { const b = document.createElement('button'); b.className = 'ps-signout'; b.textContent = 'Sign out'; b.title = email; b.onclick = async () => { await sb.auth.signOut(); location.reload(); }; brand.appendChild(b); }
   }

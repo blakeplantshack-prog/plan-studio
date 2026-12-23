@@ -11,8 +11,9 @@ root = pathlib.Path(__file__).parent
 app = (root / 'src' / 'plan-studio.html').read_text(encoding='utf-8')
 shim = (root / 'src' / 'web-shim.js').read_text(encoding='utf-8')
 
+NAME = 'Greenline Studio'
 head_extra = (
-    '<title>Plan Studio</title>'
+    '<title>' + NAME + '</title>'
     '<link rel="icon" href="icon.svg" type="image/svg+xml">'
     '<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#8b4334">'
 )
@@ -28,6 +29,12 @@ out = app.replace(marker, inject + marker, 1)
 out = re.sub(r'<title>.*?</title>', '', out, flags=re.S)
 out = out.replace('<head>', '<head>' + head_extra, 1)
 out = out.replace("Open the page in Claude to export.", "Please reload the page and try again.")
+# photos and plans come from Supabase storage on the website
+old_fetch = "async function fetchBlob(id) { const r = await fetch('/_blob/' + id);"
+assert out.count(old_fetch) == 1, 'could not find fetchBlob'
+out = out.replace(old_fetch, "async function fetchBlob(id) { if (window.psFetchBlob) return window.psFetchBlob(id); const r = await fetch('/_blob/' + id);", 1)
+# name in the header
+out = out.replace('</svg></span>Plan Studio <small>The Plant Shack</small>', '</svg></span>' + NAME + ' <small>The Plant Shack</small>', 1)
 
 (root / 'index.html').write_text(out, encoding='utf-8')
 print('index.html written', len(out), 'bytes')

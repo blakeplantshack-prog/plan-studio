@@ -1,4 +1,4 @@
--- Plan Studio database (Supabase). Staff only.
+-- Greenline Studio (Plan Studio) database (Supabase). Staff only.
 -- Every saved thing (job index, full job, plant list shards) is one row in `docs`,
 -- keyed by collection + id, the same way the app already saves.
 
@@ -80,3 +80,5 @@ drop policy if exists "staff read assets" on storage.objects;
 create policy "staff read assets" on storage.objects for select to authenticated using (bucket_id = 'assets' and public.is_staff());
 drop policy if exists "staff add assets" on storage.objects;
 create policy "staff add assets" on storage.objects for insert to authenticated with check (bucket_id = 'assets' and public.is_staff());
+drop policy if exists "staff replace assets" on storage.objects;
+create policy "staff replace assets" on storage.objects for update to authenticated using (bucket_id = 'assets' and public.is_staff()) with check (bucket_id = 'assets' and public.is_staff());
